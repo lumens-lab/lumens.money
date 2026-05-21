@@ -297,7 +297,6 @@ const lastOfMonthISO = (d = new Date()) =>
 
 const W = "#fff", S = "rgba(255,255,255,0.5)", S2 = "rgba(255,255,255,0.3)";
 const AC = "#5eead4", GN = "#34d399", BL = "#60a5fa", PP = "#c084fc";
-const BRIGHT_BLUE = "#2563eb";
 
 const gl = (
   bg: string = "rgba(255,255,255,0.08)",
