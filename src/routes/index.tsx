@@ -1933,39 +1933,256 @@ function HazelPayApp() {
     </>
   );
 
-  const NAV_ITEMS = [
-    { id:"home" as const, Icon:HomeIcon, label:"Home" },
-    { id:"analytics" as const, Icon:BarChart3, label:"Budget" },
-    { id:"wallet" as const, Icon:WalletIcon, label:"Wallet" },
-    { id:"chat" as const, Icon:MessageCircle, label:"Chat" },
-    { id:"profile" as const, Icon:UserIcon, label:"Profile" },
-  ];
+  /* ─── EXPENSES ─── */
+  const expenseList = useMemo(
+    () => [...activities].sort((a, b) => b.date.localeCompare(a.date)),
+    [activities]
+  );
 
-  const BottomNav = (
-    <div className="safe-bottom" style={{
-      position:"absolute", bottom:0, left:0, right:0, zIndex:5,
-      background:"rgba(0,15,40,0.85)",
-      backdropFilter:"blur(24px)",
-      WebkitBackdropFilter:"blur(24px)",
-      borderTop:"1px solid rgba(255,255,255,0.07)",
-      padding:"6px 2px 4px",
-      display:"flex", justifyContent:"space-around",
-    }}>
-      {NAV_ITEMS.map(item => {
-        const on = screen === item.id || (item.id === "chat" && screen === "chat-view");
-        return (
-          <T key={item.id} onClick={() => setScreen(item.id)} active="rgba(94,234,212,0.08)" style={{
-            display:"flex", flexDirection:"column", alignItems:"center", gap:3, padding:"7px 10px",
-            borderRadius:16, border:"none",
-            background: on ? "rgba(94,234,212,0.08)" : "transparent",
-            position:"relative", minWidth:56, minHeight:54,
-          }}>
-            <item.Icon size={20} color={on ? AC : "rgba(255,255,255,0.3)"}/>
-            <span style={{ fontSize:9, fontWeight: on ? 700 : 500, color: on ? AC : "rgba(255,255,255,0.3)" }}>{item.label}</span>
-            {on && <div style={{ position:"absolute", bottom:0, width:4, height:4, background:AC, borderRadius:"50%", boxShadow:"0 0 8px rgba(94,234,212,0.6)" }}/>}
+  const resetExpenseForm = () => {
+    setExpCat(expenseCats[0] || "Other");
+    setExpName(""); setExpAmt(""); setExpDate(todayISO());
+    setExpNote(""); setExpReceipt("");
+  };
+
+  const onReceiptFile = (e: ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => setExpReceipt(typeof r.result === "string" ? r.result : "");
+    r.readAsDataURL(f);
+  };
+  const scanReceipt = () => {
+    // Mock OCR: populate sample data
+    const samples = [
+      { name:"Pick n Pay", amt:"245.50", cat:"Groceries" },
+      { name:"Woolworths", amt:"412.80", cat:"Groceries" },
+      { name:"Nando's", amt:"178.00", cat:"Food & Drink" },
+      { name:"Uber", amt:"68.40", cat:"Transport" },
+    ];
+    const s = samples[Math.floor(Math.random() * samples.length)];
+    setExpName(s.name); setExpAmt(s.amt);
+    if (expenseCats.includes(s.cat)) setExpCat(s.cat);
+    setExpDate(todayISO());
+    toast("Receipt scanned");
+  };
+
+  const ExpensesScreen = (
+    <div style={{ flex:1, overflowY:"auto", padding:"20px 20px 160px", animation:"afu .3s ease-out" }}>
+      <div className="safe-top" style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:20 }}>
+        <div>
+          <h2 style={{ fontSize:22, fontWeight:700, color:W, margin:0 }}>Expenses</h2>
+          <div style={{ fontSize:12, color:S, marginTop:2 }}>{expenseList.length} entries logged</div>
+        </div>
+        <T onClick={() => { resetExpenseForm(); openSheet("add-expense"); }} style={{
+          ...gl("rgba(94,234,212,0.12)", 14, { boxShadow:"none", border:"1px solid rgba(94,234,212,0.3)" }),
+          display:"flex", alignItems:"center", gap:6, padding:"10px 14px", color:AC, fontSize:13, fontWeight:700,
+        }}>
+          <Plus size={16}/> New
+        </T>
+      </div>
+
+      <div style={{ display:"flex", gap:10, marginBottom:18 }}>
+        <T onClick={() => { resetExpenseForm(); openSheet("add-expense"); setTimeout(scanReceipt, 50); }} style={{
+          flex:1, ...gl("rgba(96,165,250,0.1)", 16, { border:"1px solid rgba(96,165,250,0.25)" }),
+          padding:"14px", display:"flex", alignItems:"center", justifyContent:"center", gap:8,
+          color:BL, fontSize:13, fontWeight:700, minHeight:52,
+        }}>
+          <Camera size={18}/> Scan Receipt
+        </T>
+        <T onClick={() => { resetExpenseForm(); openSheet("add-expense"); }} style={{
+          flex:1, ...gl("rgba(255,255,255,0.06)", 16),
+          padding:"14px", display:"flex", alignItems:"center", justifyContent:"center", gap:8,
+          color:W, fontSize:13, fontWeight:700, minHeight:52,
+        }}>
+          <Pencil size={18}/> Manual Entry
+        </T>
+      </div>
+
+      {expenseList.length === 0 ? (
+        <div style={{ ...gl(), padding:30, textAlign:"center", color:S, fontSize:13 }}>
+          No expenses yet. Tap “New” to add your first.
+        </div>
+      ) : (
+        expenseList.map(a => {
+          const meta = getCatMeta(a.cat);
+          const Icon = meta.icon;
+          return (
+            <div key={a.id} style={{ ...gl(), padding:14, display:"flex", alignItems:"center", gap:12, marginBottom:10 }}>
+              <div style={{ width:42, height:42, borderRadius:12, background:meta.ibg, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
+                <Icon size={20} color={meta.ic}/>
+              </div>
+              <div style={{ flex:1, minWidth:0 }}>
+                <div style={{ color:W, fontSize:14, fontWeight:600, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{a.name}</div>
+                <div style={{ color:S, fontSize:11, marginTop:2 }}>{a.cat} · {a.date}</div>
+              </div>
+              {a.receipt && (
+                <T onClick={() => setViewReceipt(a.receipt!)} style={{
+                  ...gl("rgba(96,165,250,0.1)", 10, { boxShadow:"none", border:"1px solid rgba(96,165,250,0.25)", padding:0 }),
+                  width:34, height:34, display:"flex", alignItems:"center", justifyContent:"center", color:BL,
+                }}>
+                  <FileText size={15}/>
+                </T>
+              )}
+              <div style={{ color:"#f87171", fontSize:14, fontWeight:700, whiteSpace:"nowrap" }}>
+                -{curSym}{a.amt.toFixed(2)}
+              </div>
+            </div>
+          );
+        })
+      )}
+    </div>
+  );
+
+  /* ─── ADD EXPENSE SHEET ─── */
+  const AddExpenseSheet = sheet === "add-expense" && (
+    <>
+      <Backdrop onClick={closeSheet}/>
+      <SheetWrap>
+        <div style={{ padding:"6px 20px 24px", overflowY:"auto" }}>
+          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:18 }}>
+            <h3 style={{ color:W, fontSize:18, fontWeight:700, margin:0 }}>New Expense</h3>
+            <T onClick={closeSheet} style={{ ...gl("rgba(255,255,255,0.07)","50%",{boxShadow:"none",padding:0}), width:34, height:34, display:"flex", alignItems:"center", justifyContent:"center", color:S }}>
+              <X size={16}/>
+            </T>
+          </div>
+
+          <div style={{ display:"flex", gap:10, marginBottom:16 }}>
+            <T onClick={scanReceipt} style={{
+              flex:1, ...gl("rgba(96,165,250,0.12)", 14, { border:"1px solid rgba(96,165,250,0.3)" }),
+              padding:"12px", display:"flex", alignItems:"center", justifyContent:"center", gap:8,
+              color:BL, fontSize:13, fontWeight:700,
+            }}>
+              <Camera size={16}/> Scan to Auto-fill
+            </T>
+            <label style={{
+              flex:1, ...gl("rgba(255,255,255,0.06)", 14),
+              padding:"12px", display:"flex", alignItems:"center", justifyContent:"center", gap:8,
+              color:W, fontSize:13, fontWeight:700, cursor:"pointer",
+            }}>
+              <FileText size={16}/> Attach Photo
+              <input type="file" accept="image/*" capture="environment" onChange={onReceiptFile} style={{ display:"none" }}/>
+            </label>
+          </div>
+
+          {expReceipt && (
+            <div style={{ marginBottom:14, position:"relative", borderRadius:14, overflow:"hidden", border:"1px solid rgba(255,255,255,0.1)" }}>
+              <img src={expReceipt} alt="receipt" style={{ width:"100%", maxHeight:180, objectFit:"cover", display:"block" }}/>
+              <T onClick={() => setExpReceipt("")} style={{
+                position:"absolute", top:8, right:8, ...gl("rgba(0,0,0,0.55)", 10, { boxShadow:"none", padding:0 }),
+                width:30, height:30, display:"flex", alignItems:"center", justifyContent:"center", color:W,
+              }}>
+                <Trash2 size={14}/>
+              </T>
+            </div>
+          )}
+
+          <label style={{ display:"block", fontSize:11, color:S, fontWeight:600, marginBottom:6 }}>MERCHANT</label>
+          <input value={expName} onChange={e => setExpName(e.target.value)} placeholder="e.g. Pick n Pay" style={{ width:"100%", boxSizing:"border-box", padding:"12px 14px", ...gl(), color:W, fontSize:14, outline:"none", marginBottom:12 }}/>
+
+          <div style={{ display:"flex", gap:10, marginBottom:12 }}>
+            <div style={{ flex:1 }}>
+              <label style={{ display:"block", fontSize:11, color:S, fontWeight:600, marginBottom:6 }}>AMOUNT</label>
+              <input value={expAmt} onChange={e => setExpAmt(e.target.value)} placeholder="0.00" inputMode="decimal" style={{ width:"100%", boxSizing:"border-box", padding:"12px 14px", ...gl(), color:W, fontSize:14, outline:"none" }}/>
+            </div>
+            <div style={{ flex:1 }}>
+              <label style={{ display:"block", fontSize:11, color:S, fontWeight:600, marginBottom:6 }}>DATE</label>
+              <input type="date" value={expDate} onChange={e => setExpDate(e.target.value)} style={{ width:"100%", boxSizing:"border-box", padding:"12px 14px", ...gl(), color:W, fontSize:14, outline:"none" }}/>
+            </div>
+          </div>
+
+          <label style={{ display:"block", fontSize:11, color:S, fontWeight:600, marginBottom:6 }}>CATEGORY</label>
+          <select value={expCat} onChange={e => setExpCat(e.target.value)} style={{ width:"100%", boxSizing:"border-box", padding:"12px 14px", ...gl(), color:W, fontSize:14, outline:"none", marginBottom:12, appearance:"none" }}>
+            {expenseCats.map(c => <option key={c} value={c} style={{ background:"#001535" }}>{c}</option>)}
+          </select>
+
+          <label style={{ display:"block", fontSize:11, color:S, fontWeight:600, marginBottom:6 }}>NOTE (optional)</label>
+          <textarea value={expNote} onChange={e => setExpNote(e.target.value)} placeholder="Add a note…" rows={2} style={{ width:"100%", boxSizing:"border-box", padding:"12px 14px", ...gl(), color:W, fontSize:14, outline:"none", marginBottom:18, resize:"none", fontFamily:"inherit" }}/>
+
+          <T onClick={() => {
+            const amt = parseFloat(expAmt);
+            if (!expName.trim()) return toast("Add a merchant name");
+            if (!amt || amt <= 0) return toast("Enter a valid amount");
+            const entry: Activity = {
+              id: "u-" + Date.now(),
+              cat: expCat, name: expName.trim(), amt: Math.round(amt * 100) / 100,
+              date: expDate, note: expNote.trim() || undefined,
+              receipt: expReceipt || undefined,
+            };
+            setActivities(p => [entry, ...p]);
+            closeSheet(); resetExpenseForm(); toast("Expense saved");
+          }} style={{ width:"100%", padding:"15px", background:"linear-gradient(135deg,#5eead4,#06b6d4)", color:"#001535", border:"none", borderRadius:16, fontSize:15, fontWeight:800, minHeight:54 }}>
+            Save Expense
           </T>
-        );
-      })}
+        </div>
+      </SheetWrap>
+    </>
+  );
+
+  /* ─── FLOATING GLASS NAV ─── */
+  type NavItem = { id:string; Icon:LucideIcon; label:string; fn:() => void; on:boolean };
+  const walletMenu: NavItem[] = [
+    { id:"to-chat", Icon:MessageCircle, label:"Chat", fn:() => { closeSub(); setPhase("chat"); setScreen("chat"); }, on:false },
+    { id:"analytics", Icon:BarChart3, label:"Budget", fn:() => { closeSub(); setPhase("wallet"); setScreen("analytics"); }, on: screen === "analytics" },
+    { id:"expenses", Icon:FileText, label:"Expenses", fn:() => { closeSub(); setPhase("wallet"); setScreen("expenses"); }, on: screen === "expenses" },
+    { id:"settings", Icon:SettingsIcon, label:"Settings", fn:() => openSub("settings"), on: subScreen === "settings" },
+  ];
+  const chatMenu: NavItem[] = [
+    { id:"to-wallet", Icon:WalletIcon, label:"Wallet", fn:() => { closeSub(); setPhase("wallet"); setScreen("home"); }, on:false },
+    { id:"find", Icon:Users, label:"Find", fn:() => openSub("find-people"), on: subScreen === "find-people" },
+    { id:"chat", Icon:MessageCircle, label:"Chat", fn:() => { closeSub(); setPhase("chat"); setScreen("chat"); }, on: screen === "chat" || screen === "chat-view" },
+    { id:"profile", Icon:UserIcon, label:"Profile", fn:() => { closeSub(); setPhase("chat"); setScreen("profile"); }, on: screen === "profile" },
+  ];
+  const menu = phase === "wallet" ? walletMenu : chatMenu;
+
+  const glassPill: CSSProperties = {
+    background:"rgba(10,30,60,0.45)",
+    backdropFilter:"blur(28px) saturate(180%)",
+    WebkitBackdropFilter:"blur(28px) saturate(180%)",
+    border:"1px solid rgba(255,255,255,0.14)",
+    borderRadius:999,
+    boxShadow:"0 12px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.12)",
+  };
+
+  const FloatingNav = (
+    <div className="safe-bottom" style={{
+      position:"absolute", bottom:14, left:0, right:0, zIndex:6,
+      display:"flex", flexDirection:"column", alignItems:"center", gap:10, pointerEvents:"none",
+    }}>
+      {/* Phase toggle pill */}
+      <div style={{ ...glassPill, padding:4, display:"flex", gap:4, pointerEvents:"auto" }}>
+        {(["chat","wallet"] as Phase[]).map(p => {
+          const on = phase === p;
+          return (
+            <T key={p} onClick={() => {
+              setPhase(p); closeSub();
+              if (p === "wallet" && (screen === "chat" || screen === "chat-view" || screen === "profile")) setScreen("home");
+              if (p === "chat" && (screen === "home" || screen === "analytics" || screen === "wallet" || screen === "expenses")) setScreen("chat");
+            }} style={{
+              padding:"6px 16px", borderRadius:999, border:"none",
+              background: on ? "linear-gradient(135deg,#5eead4,#06b6d4)" : "transparent",
+              color: on ? "#001535" : "rgba(255,255,255,0.7)",
+              fontSize:11, fontWeight:800, letterSpacing:0.5, textTransform:"uppercase",
+              minHeight:30,
+            }}>{p}</T>
+          );
+        })}
+      </div>
+
+      {/* Menu pill */}
+      <div style={{ ...glassPill, padding:8, display:"flex", gap:4, pointerEvents:"auto" }}>
+        {menu.map(item => (
+          <T key={item.id} onClick={item.fn} active="rgba(94,234,212,0.12)" style={{
+            display:"flex", flexDirection:"column", alignItems:"center", gap:2,
+            padding:"8px 14px", borderRadius:999, border:"none",
+            background: item.on ? "rgba(94,234,212,0.14)" : "transparent",
+            color: item.on ? AC : "rgba(255,255,255,0.55)",
+            minWidth:58, minHeight:48,
+          }}>
+            <item.Icon size={19} color={item.on ? AC : "rgba(255,255,255,0.55)"}/>
+            <span style={{ fontSize:9, fontWeight: item.on ? 700 : 500 }}>{item.label}</span>
+          </T>
+        ))}
+      </div>
     </div>
   );
 
@@ -1975,6 +2192,7 @@ function HazelPayApp() {
     wallet: WalletScreen,
     chat: ChatScreen,
     profile: ProfileScreen,
+    expenses: ExpensesScreen,
   };
 
   return (
