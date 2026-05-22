@@ -431,13 +431,14 @@ function CardVisual({
 }
 
 /* ───────── App ───────── */
-type Screen = "home" | "analytics" | "wallet" | "chat" | "profile" | "chat-view";
+type Screen = "home" | "analytics" | "wallet" | "chat" | "profile" | "chat-view" | "expenses";
 type SubScreen =
   | null | "edit-profile" | "find-people" | "settings" | "category-detail"
   | "backup" | "account-settings" | "income-cats" | "expense-cats";
 type Sheet =
   | null | "send" | "add-card" | "month-picker" | "budget-edit"
-  | "currency-picker" | "language-picker" | "add-account";
+  | "currency-picker" | "language-picker" | "add-account" | "add-expense";
+type Phase = "chat" | "wallet";
 
 function HazelPayApp() {
   const [screen, setScreen] = useState<Screen>("home");
