@@ -961,7 +961,7 @@ function HazelPayApp() {
   const WalletScreen = (
     <div style={{ flex:1, overflowY:"auto", padding:"20px 20px 100px", animation:"afu .3s ease-out" }}>
       <div className="safe-top" style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:20 }}>
-        <h2 style={{ fontSize:22, fontWeight:700, color:W }}>Wallet</h2>
+        <h2 style={{ fontSize:22, fontWeight:700, color:W }}>Assets</h2>
         <T onClick={() => openSheet("add-card")} style={{ ...gl("rgba(94,234,212,0.1)", 14, { boxShadow:"none", border:"1px solid rgba(94,234,212,0.25)" }), display:"flex", alignItems:"center", gap:6, padding:"8px 12px", color:AC, fontSize:12, fontWeight:700 }}>
           <Plus size={14}/> Card
         </T>
