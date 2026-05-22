@@ -550,6 +550,16 @@ function HazelPayApp() {
   const [fpQuery, setFpQuery] = useState("");
   const [chatSearch, setChatSearch] = useState("");
 
+  // Nav phase + Expenses form
+  const [phase, setPhase] = useState<Phase>("wallet");
+  const [expCat, setExpCat] = useState<string>("Groceries");
+  const [expName, setExpName] = useState("");
+  const [expAmt, setExpAmt] = useState("");
+  const [expDate, setExpDate] = useState(todayISO());
+  const [expNote, setExpNote] = useState("");
+  const [expReceipt, setExpReceipt] = useState<string>("");
+  const [viewReceipt, setViewReceipt] = useState<string>("");
+
   const openSheet = (id: Sheet) => setSheet(id);
   const closeSheet = () => setSheet(null);
   const openSub = (id: SubScreen) => {
