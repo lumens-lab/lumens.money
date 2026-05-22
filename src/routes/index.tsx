@@ -7,7 +7,7 @@ import {
   Bell, Send, Download, ArrowLeftRight, Users, Search, ShoppingBag,
   Building2, Coffee, PlayCircle, Car, Code, ShoppingCart, Plus,
   ChevronLeft, ChevronRight, X, Phone, Video, MoreVertical, Mic,
-  Home as HomeIcon, BarChart3, Wallet as WalletIcon, MessageCircle,
+  BarChart3, Wallet as WalletIcon, MessageCircle,
   User as UserIcon, Settings as SettingsIcon, Pencil, Check, CalendarCheck,
   TrendingUp, Clock, Lightbulb, CheckCircle, Music, Building, Star,
   Coins, CreditCard, DollarSign, Shield, HelpCircle, LogOut, ChevronDown,
