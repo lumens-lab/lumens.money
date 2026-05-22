@@ -2127,7 +2127,7 @@ function HazelPayApp() {
     { id:"settings", Icon:SettingsIcon, label:"Settings", fn:() => openSub("settings"), on: subScreen === "settings" },
   ];
   const chatMenu: NavItem[] = [
-    { id:"to-wallet", Icon:WalletIcon, label:"Wallet", fn:() => { closeSub(); setPhase("wallet"); setScreen("home"); }, on:false },
+    { id:"to-assets", Icon:WalletIcon, label:"Assets", fn:() => { closeSub(); setPhase("wallet"); setScreen("wallet"); }, on: screen === "wallet" },
     { id:"find", Icon:Users, label:"Find", fn:() => openSub("find-people"), on: subScreen === "find-people" },
     { id:"chat", Icon:MessageCircle, label:"Chat", fn:() => { closeSub(); setPhase("chat"); setScreen("chat"); }, on: screen === "chat" || screen === "chat-view" },
     { id:"profile", Icon:UserIcon, label:"Profile", fn:() => { closeSub(); setPhase("chat"); setScreen("profile"); }, on: screen === "profile" },
