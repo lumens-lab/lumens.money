@@ -118,7 +118,7 @@ const getCatMeta = (name: string) =>
   EXP_CAT_META[name] || { icon: Wallet, ic: "#94a3b8", ibg: "rgba(148,163,184,0.12)" };
 
 /* Sample activities — 6 months of expenses across categories */
-type Activity = { id: string; cat: string; name: string; amt: number; date: string };
+type Activity = { id: string; cat: string; name: string; amt: number; date: string; note?: string; receipt?: string };
 const buildActivities = (): Activity[] => {
   const seed: Array<[string, string, number]> = [
     // [category, label, amount]
