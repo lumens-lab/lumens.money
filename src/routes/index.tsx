@@ -2247,8 +2247,26 @@ function HazelPayApp() {
           {CurrencyPickerSheet}
           {LanguagePickerSheet}
           {AddAccountSheet}
+          {AddExpenseSheet}
 
-          {screen !== "chat-view" && !subScreen && BottomNav}
+          {viewReceipt && (
+            <>
+              <Backdrop onClick={() => setViewReceipt("")}/>
+              <div className="afi" style={{ position:"absolute", inset:0, zIndex:22, display:"flex", alignItems:"center", justifyContent:"center", padding:24 }}>
+                <div style={{ position:"relative", maxWidth:"100%", maxHeight:"100%" }}>
+                  <img src={viewReceipt} alt="receipt" style={{ maxWidth:"100%", maxHeight:"80vh", borderRadius:18, border:"1px solid rgba(255,255,255,0.15)" }}/>
+                  <T onClick={() => setViewReceipt("")} style={{
+                    position:"absolute", top:10, right:10, ...gl("rgba(0,0,0,0.55)","50%",{boxShadow:"none",padding:0}),
+                    width:36, height:36, display:"flex", alignItems:"center", justifyContent:"center", color:W,
+                  }}>
+                    <X size={16}/>
+                  </T>
+                </div>
+              </div>
+            </>
+          )}
+
+          {screen !== "chat-view" && !subScreen && !sheet && FloatingNav}
 
           {toastMsg && (
             <div style={{
