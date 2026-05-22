@@ -2123,6 +2123,7 @@ function HazelPayApp() {
   const walletMenu: NavItem[] = [
     { id:"to-chat", Icon:MessageCircle, label:"Chat", fn:() => { closeSub(); setPhase("chat"); setScreen("chat"); }, on:false },
     { id:"analytics", Icon:BarChart3, label:"Budget", fn:() => { closeSub(); setPhase("wallet"); setScreen("analytics"); }, on: screen === "analytics" },
+    { id:"assets", Icon:WalletIcon, label:"Assets", fn:() => { closeSub(); setPhase("wallet"); setScreen("wallet"); }, on: screen === "wallet" },
     { id:"expenses", Icon:FileText, label:"Expenses", fn:() => { closeSub(); setPhase("wallet"); setScreen("expenses"); }, on: screen === "expenses" },
     { id:"settings", Icon:SettingsIcon, label:"Settings", fn:() => openSub("settings"), on: subScreen === "settings" },
   ];
