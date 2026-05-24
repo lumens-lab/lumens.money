@@ -2420,6 +2420,8 @@ function HazelPayApp() {
           {LanguagePickerSheet}
           {AddAccountSheet}
           {AddExpenseSheet}
+          {SwapSheet}
+          {ReceiveSheet}
 
           {viewReceipt && (
             <>
