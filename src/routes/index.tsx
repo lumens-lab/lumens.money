@@ -784,7 +784,7 @@ function HazelPayApp() {
 
   /* ─── HOME ─── */
   const HomeScreen = (
-    <div style={{ flex:1, overflowY:"auto", padding:"20px 20px 100px", animation:"afu .3s ease-out" }}>
+    <div style={{ flex:1, overflowY:"auto", padding:"20px 20px 140px", animation:"afu .3s ease-out" }}>
       <div className="safe-top" style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:24 }}>
         <div>
           <div style={{ fontSize:12, color:S, fontWeight:500 }}>{greeting}</div>
@@ -870,7 +870,7 @@ function HazelPayApp() {
   }, [budgetStart, budgetEnd]);
 
   const AnalyticsScreen = (
-    <div style={{ flex:1, overflowY:"auto", padding:"20px 20px 100px", animation:"afu .3s ease-out" }}>
+    <div style={{ flex:1, overflowY:"auto", padding:"20px 20px 140px", animation:"afu .3s ease-out" }}>
       <div className="safe-top" style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:20 }}>
         <div>
           <h2 style={{ fontSize:22, fontWeight:700, color:W }}>Budget</h2>
@@ -966,7 +966,7 @@ function HazelPayApp() {
 
   /* ─── WALLET (merged) ─── */
   const WalletScreen = (
-    <div style={{ flex:1, overflowY:"auto", padding:"20px 20px 100px", animation:"afu .3s ease-out" }}>
+    <div style={{ flex:1, overflowY:"auto", padding:"20px 20px 140px", animation:"afu .3s ease-out" }}>
       <div className="safe-top" style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:20 }}>
         <h2 style={{ fontSize:22, fontWeight:700, color:W }}>Assets</h2>
         <T onClick={() => openSheet("add-card")} style={{ ...gl("rgba(94,234,212,0.1)", 14, { boxShadow:"none", border:"1px solid rgba(94,234,212,0.25)" }), display:"flex", alignItems:"center", gap:6, padding:"8px 12px", color:AC, fontSize:12, fontWeight:700 }}>
@@ -1026,7 +1026,7 @@ function HazelPayApp() {
 
   /* ─── CHAT ─── */
   const ChatScreen = (
-    <div style={{ flex:1, overflowY:"auto", padding:"20px 20px 100px", animation:"afu .3s ease-out" }}>
+    <div style={{ flex:1, overflowY:"auto", padding:"20px 20px 140px", animation:"afu .3s ease-out" }}>
       <div className="safe-top" style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:20 }}>
         <h2 style={{ fontSize:22, fontWeight:700, color:W }}>Chat</h2>
         <T onClick={() => openSub("find-people")} style={{ ...gl("rgba(255,255,255,0.07)", 14, { boxShadow:"none", padding:0 }), width:40, height:40, display:"flex", alignItems:"center", justifyContent:"center", color:S }}>
@@ -1974,7 +1974,7 @@ function HazelPayApp() {
   };
 
   const ExpensesScreen = (
-    <div style={{ flex:1, overflowY:"auto", padding:"20px 20px 160px", animation:"afu .3s ease-out" }}>
+    <div style={{ flex:1, overflowY:"auto", padding:"20px 20px 150px", animation:"afu .3s ease-out" }}>
       <div className="safe-top" style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:20 }}>
         <div>
           <h2 style={{ fontSize:22, fontWeight:700, color:W, margin:0 }}>Expenses</h2>
