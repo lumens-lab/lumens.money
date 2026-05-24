@@ -1354,7 +1354,7 @@ function HazelPayApp() {
           <input autoFocus value={fpQuery} onChange={e => setFpQuery(e.target.value)} placeholder="Name, email, phone or @user" style={{ width:"100%", padding:"12px 16px 12px 40px", ...gl(), color:W, fontSize:13, outline:"none", minHeight:48 }}/>
         </div>
       </div>
-      <div style={{ flex:1, overflowY:"auto", padding:"0 20px 24px" }}>
+      <div style={{ flex:1, overflowY:"auto", padding:"0 20px 150px" }}>
         {!fpQuery ? (
           <div style={{ textAlign:"center", color:S, fontSize:13, padding:"40px 20px" }}>Start typing to find people on HazelPay</div>
         ) : filteredFP.length === 0 ? (
@@ -1397,7 +1397,7 @@ function HazelPayApp() {
           }}>Last {n} {n === 1 ? "month" : "months"}</T>
         ))}
       </div>
-      <div style={{ flex:1, overflowY:"auto", padding:"0 20px 24px" }}>
+      <div style={{ flex:1, overflowY:"auto", padding:"0 20px 150px" }}>
         {catDetailGroups.length === 0 ? (
           <div style={{ textAlign:"center", color:S, fontSize:13, padding:"40px 20px" }}>No activities in this range</div>
         ) : catDetailGroups.map(grp => {
@@ -1438,7 +1438,7 @@ function HazelPayApp() {
         </T>
         <h3 style={{ flex:1, fontSize:17, color:W, fontWeight:700 }}>Settings</h3>
       </div>
-      <div style={{ flex:1, overflowY:"auto", padding:"0 20px 24px" }}>
+      <div style={{ flex:1, overflowY:"auto", padding:"0 20px 150px" }}>
         {[
           { Icon:Globe, label:"Preferred Currency", val:`${prefCurrency.code} (${prefCurrency.sym}) — ${prefCurrency.name}`, clr:AC, bg:"rgba(94,234,212,0.12)", fn: () => { setCurrencySearch(""); openSheet("currency-picker"); } },
           { Icon:Languages, label:"Language", val:prefLanguage, clr:BL, bg:"rgba(96,165,250,0.12)", fn: () => openSheet("language-picker") },
@@ -1564,7 +1564,7 @@ function HazelPayApp() {
           setList([...list, v]); setNewVal("");
         }} style={{ background:AC, color:"#001535", border:"none", padding:"0 16px", borderRadius:12, fontSize:13, fontWeight:700, minHeight:46 }}>Add</T>
       </div>
-      <div style={{ flex:1, overflowY:"auto", padding:"0 20px 24px" }}>
+      <div style={{ flex:1, overflowY:"auto", padding:"0 20px 150px" }}>
         {list.map(c => (
           <div key={c} style={{ ...gl(), padding:12, display:"flex", alignItems:"center", gap:12, marginBottom:8 }}>
             <div style={{ fontSize:13, color:W, fontWeight:600, flex:1 }}>{c}</div>
