@@ -1473,7 +1473,7 @@ function HazelPayApp() {
         </T>
         <h3 style={{ flex:1, fontSize:17, color:W, fontWeight:700 }}>Backup</h3>
       </div>
-      <div style={{ flex:1, overflowY:"auto", padding:"6px 20px 24px" }}>
+      <div style={{ flex:1, overflowY:"auto", padding:"6px 20px 150px" }}>
         <div style={{ ...gl(), padding:16, marginBottom:14 }}>
           <div style={{ fontSize:13, color:W, fontWeight:700 }}>Cloud Backup</div>
           <div style={{ fontSize:12, color:S, marginTop:4, lineHeight:1.5 }}>Securely store your encrypted data so you can restore it on a different device.</div>
@@ -1518,7 +1518,7 @@ function HazelPayApp() {
           <Plus size={12}/> Add
         </T>
       </div>
-      <div style={{ flex:1, overflowY:"auto", padding:"6px 20px 24px" }}>
+      <div style={{ flex:1, overflowY:"auto", padding:"6px 20px 150px" }}>
         {accounts.length === 0 ? (
           <div style={{ ...gl(), padding:20, textAlign:"center", color:S, fontSize:13 }}>No accounts linked</div>
         ) : accounts.map(acc => (
@@ -2045,7 +2045,7 @@ function HazelPayApp() {
     <>
       <Backdrop onClick={closeSheet}/>
       <SheetWrap>
-        <div style={{ padding:"6px 20px 24px", overflowY:"auto" }}>
+        <div style={{ padding:"6px 20px 150px", overflowY:"auto" }}>
           <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:18 }}>
             <h3 style={{ color:W, fontSize:18, fontWeight:700, margin:0 }}>New Expense</h3>
             <T onClick={closeSheet} style={{ ...gl("rgba(255,255,255,0.07)","50%",{boxShadow:"none",padding:0}), width:34, height:34, display:"flex", alignItems:"center", justifyContent:"center", color:S }}>
