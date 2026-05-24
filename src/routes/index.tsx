@@ -1167,7 +1167,7 @@ function HazelPayApp() {
   /* ─── PROFILE ─── */
   const initials = profName.split(" ").map(w => w[0]).join("").substring(0, 2).toUpperCase();
   const ProfileScreen = (
-    <div style={{ flex:1, overflowY:"auto", paddingBottom:100, animation:"afu .3s ease-out" }}>
+    <div style={{ flex:1, overflowY:"auto", paddingBottom:140, animation:"afu .3s ease-out" }}>
       {/* Cover */}
       <div className="safe-top" style={{
         position:"relative", height:170,
