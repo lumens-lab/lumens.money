@@ -437,7 +437,8 @@ type SubScreen =
   | "backup" | "account-settings" | "income-cats" | "expense-cats";
 type Sheet =
   | null | "send" | "add-card" | "month-picker" | "budget-edit"
-  | "currency-picker" | "language-picker" | "add-account" | "add-expense";
+  | "currency-picker" | "language-picker" | "add-account" | "add-expense"
+  | "swap" | "receive";
 type Phase = "chat" | "wallet";
 
 function HazelPayApp() {
