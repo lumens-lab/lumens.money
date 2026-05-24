@@ -561,6 +561,12 @@ function HazelPayApp() {
   const [expReceipt, setExpReceipt] = useState<string>("");
   const [viewReceipt, setViewReceipt] = useState<string>("");
 
+  // Swap & Receive
+  const [swapFrom, setSwapFrom] = useState("btc");
+  const [swapTo, setSwapTo] = useState("eth");
+  const [swapAmt, setSwapAmt] = useState("");
+  const [recvAsset, setRecvAsset] = useState("btc");
+
   const openSheet = (id: Sheet) => setSheet(id);
   const closeSheet = () => setSheet(null);
   const openSub = (id: SubScreen) => {
