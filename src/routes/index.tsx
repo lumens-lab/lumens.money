@@ -2266,7 +2266,7 @@ function HazelPayApp() {
             </>
           )}
 
-          {screen !== "chat-view" && !subScreen && !sheet && FloatingNav}
+          {screen !== "chat-view" && subScreen !== "edit-profile" && subScreen !== "category-detail" && !sheet && FloatingNav}
 
           {toastMsg && (
             <div style={{
