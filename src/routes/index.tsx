@@ -2125,6 +2125,178 @@ function HazelPayApp() {
     </>
   );
 
+  /* ─── Swap Sheet ─── */
+  const FIAT_RECV = [
+    { id:"zar", sym:"R", name:"South African Rand", code:"ZAR", clr:"#34d399", addr:"PayShap: 067 555 0199" },
+    { id:"usd", sym:"$", name:"US Dollar", code:"USD", clr:"#60a5fa", addr:"ACH 4583 9921 0042 · Routing 121000358" },
+    { id:"eur", sym:"€", name:"Euro", code:"EUR", clr:"#fbbf24", addr:"IBAN DE89 3704 0044 0532 0130 00" },
+  ];
+  const RECV_ASSETS: { id:string; name:string; sym:string; clr:string; addr:string; kind:"crypto"|"fiat" }[] = [
+    ...CRYPTO.map(c => ({ id:c.id, name:c.name, sym:c.sym, clr:c.clr, kind:"crypto" as const,
+      addr:
+        c.id==="btc" ? "bc1qhz2k4r9pq7l5fgxz8u3y0n4m2vd6w8t9c3xfah" :
+        c.id==="eth" ? "0x9aF3c52E1bD7c0e8b4F2A1d3E6c5B9f0a2D4c8E1" :
+        c.id==="xlm" ? "GA7QYNF7SOWQ3GLR2BGMZEHXAVIRZA4KVWLTJJFC7MGXUA74P7UJUWDA" :
+        c.id==="xrp" ? "rN7n7otQDd6FczFgLdSqtcsAUxDkw6fzRH" :
+        c.id==="usdc" ? "0x4F2B8c9D1E3a5F7B6c8D9e0a1B2c3D4e5F6a7B8c (ERC-20)" :
+        c.id==="usdt" ? "TJYeasTPa6gpEEfYYZh4otVwzM1HnL7K4u (TRC-20)" :
+        c.id==="ada" ? "addr1qx2fxv2umyhttkxyxp8x0dlpdt3k6cwng5pxj3jhsydzer3jcu5d8ps7zex2k2xt3uqxgjqnnj83ws8lhrn648jjxtwq2ytjqp" :
+        "0.0.4382991"
+    })),
+    ...FIAT_RECV.map(f => ({ id:f.id, name:f.name, sym:f.sym, clr:f.clr, kind:"fiat" as const, addr:f.addr })),
+  ];
+  const swapFromAsset = CRYPTO.find(c => c.id === swapFrom) || CRYPTO[0];
+  const swapToAsset = CRYPTO.find(c => c.id === swapTo) || CRYPTO[1];
+  const swapAmtNum = parseFloat(swapAmt) || 0;
+  const swapRate = swapFromAsset.price / swapToAsset.price;
+  const swapReceive = swapAmtNum * swapRate;
+  const swapFee = swapAmtNum * 0.003;
+
+  const SwapSheet = sheet === "swap" && (
+    <>
+      <Backdrop onClick={closeSheet}/>
+      <SheetWrap height="auto">
+        <div style={{ padding:"4px 4px 8px" }}>
+          <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:18 }}>
+            <h3 style={{ fontSize:18, color:W, fontWeight:700 }}>Swap</h3>
+            <T onClick={closeSheet} style={{ width:36, height:36, ...gl("rgba(255,255,255,0.06)","50%",{boxShadow:"none",padding:0}), display:"flex", alignItems:"center", justifyContent:"center", color:S }}><X size={16}/></T>
+          </div>
+
+          {/* From */}
+          <div style={{ ...gl(), padding:14, marginBottom:8 }}>
+            <div style={{ display:"flex", justifyContent:"space-between", marginBottom:8 }}>
+              <span style={{ fontSize:11, color:S, fontWeight:600 }}>You pay</span>
+              <span style={{ fontSize:11, color:S }}>Bal: {swapFromAsset.bal} {swapFromAsset.sym}</span>
+            </div>
+            <div style={{ display:"flex", gap:10, alignItems:"center" }}>
+              <select value={swapFrom} onChange={e => setSwapFrom(e.target.value)} style={{ background:"rgba(255,255,255,0.06)", color:W, border:"1px solid rgba(255,255,255,0.1)", borderRadius:12, padding:"10px 12px", fontSize:13, fontWeight:700, outline:"none", minWidth:110 }}>
+                {CRYPTO.map(c => <option key={c.id} value={c.id} style={{background:"#001535"}}>{c.sym}</option>)}
+              </select>
+              <input type="number" inputMode="decimal" value={swapAmt} onChange={e => setSwapAmt(e.target.value)} placeholder="0.00" style={{ flex:1, background:"transparent", border:"none", color:W, fontSize:22, fontWeight:700, outline:"none", textAlign:"right", minWidth:0 }}/>
+            </div>
+            <div style={{ display:"flex", gap:6, marginTop:10 }}>
+              {[25,50,75,100].map(pct => (
+                <T key={pct} onClick={() => setSwapAmt(String(+(swapFromAsset.bal * pct/100).toFixed(6)))} style={{ flex:1, padding:"6px 0", borderRadius:8, background:"rgba(94,234,212,0.08)", border:"1px solid rgba(94,234,212,0.2)", color:AC, fontSize:11, fontWeight:700 }}>{pct === 100 ? "MAX" : pct + "%"}</T>
+              ))}
+            </div>
+          </div>
+
+          {/* Swap arrow */}
+          <div style={{ display:"flex", justifyContent:"center", margin:"-2px 0" }}>
+            <T onClick={() => { const a = swapFrom; setSwapFrom(swapTo); setSwapTo(a); }} style={{ width:38, height:38, borderRadius:"50%", background:"linear-gradient(135deg,#5eead4,#06b6d4)", border:"3px solid #001a3d", color:"#001535", display:"flex", alignItems:"center", justifyContent:"center", padding:0, zIndex:2 }}>
+              <ArrowLeftRight size={16} style={{transform:"rotate(90deg)"}}/>
+            </T>
+          </div>
+
+          {/* To */}
+          <div style={{ ...gl(), padding:14, marginBottom:14 }}>
+            <div style={{ display:"flex", justifyContent:"space-between", marginBottom:8 }}>
+              <span style={{ fontSize:11, color:S, fontWeight:600 }}>You receive</span>
+              <span style={{ fontSize:11, color:S }}>Bal: {swapToAsset.bal} {swapToAsset.sym}</span>
+            </div>
+            <div style={{ display:"flex", gap:10, alignItems:"center" }}>
+              <select value={swapTo} onChange={e => setSwapTo(e.target.value)} style={{ background:"rgba(255,255,255,0.06)", color:W, border:"1px solid rgba(255,255,255,0.1)", borderRadius:12, padding:"10px 12px", fontSize:13, fontWeight:700, outline:"none", minWidth:110 }}>
+                {CRYPTO.map(c => <option key={c.id} value={c.id} style={{background:"#001535"}}>{c.sym}</option>)}
+              </select>
+              <div style={{ flex:1, fontSize:22, fontWeight:700, color:W, textAlign:"right", minWidth:0, overflow:"hidden", textOverflow:"ellipsis" }}>
+                {swapReceive ? swapReceive.toFixed(6) : "0.00"}
+              </div>
+            </div>
+          </div>
+
+          {/* Rate info */}
+          <div style={{ ...gl("rgba(94,234,212,0.05)", 14, { boxShadow:"none", border:"1px solid rgba(94,234,212,0.15)" }), padding:12, marginBottom:14, fontSize:12 }}>
+            <div style={{ display:"flex", justifyContent:"space-between", marginBottom:6, color:S }}>
+              <span>Rate</span><span style={{color:W, fontWeight:600}}>1 {swapFromAsset.sym} ≈ {swapRate.toFixed(6)} {swapToAsset.sym}</span>
+            </div>
+            <div style={{ display:"flex", justifyContent:"space-between", marginBottom:6, color:S }}>
+              <span>Network fee</span><span style={{color:W, fontWeight:600}}>{swapFee.toFixed(6)} {swapFromAsset.sym}</span>
+            </div>
+            <div style={{ display:"flex", justifyContent:"space-between", color:S }}>
+              <span>Estimated time</span><span style={{color:GN, fontWeight:600}}>~30 sec</span>
+            </div>
+          </div>
+
+          <T onClick={() => {
+            if (!swapAmtNum) return toast("Enter an amount");
+            if (swapAmtNum > swapFromAsset.bal) return toast("Insufficient balance");
+            if (swapFrom === swapTo) return toast("Choose a different asset");
+            toast(`Swapped ${swapAmtNum} ${swapFromAsset.sym} → ${swapReceive.toFixed(6)} ${swapToAsset.sym}`);
+            setSwapAmt(""); closeSheet();
+          }} style={{ width:"100%", padding:"15px", background:"linear-gradient(135deg,#5eead4,#06b6d4)", color:"#001535", border:"none", borderRadius:16, fontSize:15, fontWeight:800, minHeight:54 }}>
+            Review Swap
+          </T>
+        </div>
+      </SheetWrap>
+    </>
+  );
+
+  /* ─── Receive Sheet ─── */
+  const recvAssetObj = RECV_ASSETS.find(a => a.id === recvAsset) || RECV_ASSETS[0];
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&bgcolor=ffffff&color=001535&margin=8&data=${encodeURIComponent(recvAssetObj.addr)}`;
+
+  const ReceiveSheet = sheet === "receive" && (
+    <>
+      <Backdrop onClick={closeSheet}/>
+      <SheetWrap height="auto">
+        <div style={{ padding:"4px 4px 8px" }}>
+          <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:14 }}>
+            <h3 style={{ fontSize:18, color:W, fontWeight:700 }}>Receive</h3>
+            <T onClick={closeSheet} style={{ width:36, height:36, ...gl("rgba(255,255,255,0.06)","50%",{boxShadow:"none",padding:0}), display:"flex", alignItems:"center", justifyContent:"center", color:S }}><X size={16}/></T>
+          </div>
+
+          <div style={{ display:"flex", gap:6, overflowX:"auto", paddingBottom:8, marginBottom:14 }}>
+            {RECV_ASSETS.map(a => {
+              const on = a.id === recvAsset;
+              return (
+                <T key={a.id} onClick={() => setRecvAsset(a.id)} style={{
+                  padding:"7px 12px", borderRadius:999, fontSize:12, fontWeight:700, whiteSpace:"nowrap",
+                  background: on ? "rgba(94,234,212,0.18)" : "rgba(255,255,255,0.05)",
+                  color: on ? AC : S, border: on ? "1px solid rgba(94,234,212,0.35)" : "1px solid transparent",
+                }}>{a.sym} <span style={{ opacity:0.6, fontWeight:500 }}>{a.kind === "fiat" ? "· fiat" : ""}</span></T>
+              );
+            })}
+          </div>
+
+          <div style={{ ...gl(), padding:18, display:"flex", flexDirection:"column", alignItems:"center", marginBottom:14 }}>
+            <div style={{ width:220, height:220, background:"#fff", borderRadius:18, padding:8, display:"flex", alignItems:"center", justifyContent:"center" }}>
+              <img src={qrUrl} alt={`${recvAssetObj.name} address QR`} width={200} height={200} style={{ display:"block" }}/>
+            </div>
+            <div style={{ marginTop:14, display:"flex", alignItems:"center", gap:8 }}>
+              <div style={{ width:30, height:30, borderRadius:"50%", background:recvAssetObj.clr, display:"flex", alignItems:"center", justifyContent:"center", color:"#001535", fontSize:11, fontWeight:800 }}>{recvAssetObj.sym.slice(0,2)}</div>
+              <div>
+                <div style={{ fontSize:13, color:W, fontWeight:700 }}>{recvAssetObj.name}</div>
+                <div style={{ fontSize:10, color:S }}>{recvAssetObj.kind === "crypto" ? "Send only " + recvAssetObj.sym + " to this address" : "Send via your bank or instant payment"}</div>
+              </div>
+            </div>
+          </div>
+
+          <div style={{ ...gl("rgba(94,234,212,0.05)", 14, { boxShadow:"none", border:"1px solid rgba(94,234,212,0.18)" }), padding:12, marginBottom:14 }}>
+            <div style={{ fontSize:10, color:S, fontWeight:700, textTransform:"uppercase", letterSpacing:1, marginBottom:6 }}>{recvAssetObj.kind === "crypto" ? "Wallet address" : "Account details"}</div>
+            <div style={{ fontSize:12, color:W, fontWeight:600, wordBreak:"break-all", lineHeight:1.5 }}>{recvAssetObj.addr}</div>
+          </div>
+
+          <div style={{ display:"flex", gap:8 }}>
+            <T onClick={() => {
+              if (navigator.clipboard) navigator.clipboard.writeText(recvAssetObj.addr);
+              toast("Address copied");
+            }} style={{ flex:1, background:"linear-gradient(135deg,#5eead4,#06b6d4)", color:"#001535", border:"none", padding:"14px", borderRadius:14, fontSize:13, fontWeight:800, minHeight:50 }}>
+              Copy Address
+            </T>
+            <T onClick={() => {
+              if ((navigator as Navigator & { share?: (d: ShareData) => Promise<void> }).share) {
+                (navigator as Navigator & { share: (d: ShareData) => Promise<void> }).share({ title:`My ${recvAssetObj.name} address`, text:recvAssetObj.addr }).catch(() => {});
+              } else { toast("Sharing not supported"); }
+            }} style={{ flex:1, ...gl("rgba(255,255,255,0.06)", 14, { boxShadow:"none", border:"1px solid rgba(255,255,255,0.1)" }), color:W, padding:"14px", fontSize:13, fontWeight:800, minHeight:50 }}>
+              Share
+            </T>
+          </div>
+        </div>
+      </SheetWrap>
+    </>
+  );
+
+
   /* ─── FLOATING GLASS NAV ─── */
   type NavItem = { id:string; Icon:LucideIcon; label:string; fn:() => void; on:boolean };
   const walletMenu: NavItem[] = [
