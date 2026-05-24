@@ -2128,65 +2128,58 @@ function HazelPayApp() {
   /* ─── FLOATING GLASS NAV ─── */
   type NavItem = { id:string; Icon:LucideIcon; label:string; fn:() => void; on:boolean };
   const walletMenu: NavItem[] = [
-    { id:"to-chat", Icon:MessageCircle, label:"Chat", fn:() => { closeSub(); setPhase("chat"); setScreen("chat"); }, on:false },
     { id:"analytics", Icon:BarChart3, label:"Budget", fn:() => { closeSub(); setPhase("wallet"); setScreen("analytics"); }, on: screen === "analytics" },
-    { id:"assets", Icon:WalletIcon, label:"Assets", fn:() => { closeSub(); setPhase("wallet"); setScreen("wallet"); }, on: screen === "wallet" },
+    { id:"assets", Icon:WalletIcon, label:"Assets", fn:() => { closeSub(); setPhase("wallet"); setScreen("wallet"); }, on: screen === "wallet" || screen === "home" },
     { id:"expenses", Icon:FileText, label:"Expenses", fn:() => { closeSub(); setPhase("wallet"); setScreen("expenses"); }, on: screen === "expenses" },
-    { id:"settings", Icon:SettingsIcon, label:"Settings", fn:() => openSub("settings"), on: subScreen === "settings" },
+    { id:"settings", Icon:SettingsIcon, label:"Settings", fn:() => openSub("settings"), on: subScreen === "settings" || subScreen === "backup" || subScreen === "account-settings" || subScreen === "income-cats" || subScreen === "expense-cats" },
   ];
   const chatMenu: NavItem[] = [
-    { id:"to-assets", Icon:WalletIcon, label:"Assets", fn:() => { closeSub(); setPhase("wallet"); setScreen("wallet"); }, on: screen === "wallet" },
     { id:"find", Icon:Users, label:"Find", fn:() => openSub("find-people"), on: subScreen === "find-people" },
-    { id:"chat", Icon:MessageCircle, label:"Chat", fn:() => { closeSub(); setPhase("chat"); setScreen("chat"); }, on: screen === "chat" || screen === "chat-view" },
     { id:"profile", Icon:UserIcon, label:"Profile", fn:() => { closeSub(); setPhase("chat"); setScreen("profile"); }, on: screen === "profile" },
   ];
   const menu = phase === "wallet" ? walletMenu : chatMenu;
+  const ToggleIcon = phase === "wallet" ? MessageCircle : WalletIcon;
+  const toggleLabel = phase === "wallet" ? "Chat" : "Wallet";
+  const switchPhase = () => {
+    closeSub();
+    if (phase === "wallet") { setPhase("chat"); setScreen("chat"); }
+    else { setPhase("wallet"); setScreen("home"); }
+  };
 
   const glassPill: CSSProperties = {
-    background:"rgba(10,30,60,0.45)",
+    background:"rgba(10,30,60,0.55)",
     backdropFilter:"blur(28px) saturate(180%)",
     WebkitBackdropFilter:"blur(28px) saturate(180%)",
     border:"1px solid rgba(255,255,255,0.14)",
-    borderRadius:999,
     boxShadow:"0 12px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.12)",
   };
 
   const FloatingNav = (
     <div className="safe-bottom" style={{
       position:"absolute", bottom:14, left:0, right:0, zIndex:6,
-      display:"flex", flexDirection:"column", alignItems:"center", gap:10, pointerEvents:"none",
+      display:"flex", justifyContent:"center", alignItems:"center", gap:8, pointerEvents:"none", padding:"0 12px",
     }}>
-      {/* Phase toggle pill */}
-      <div style={{ ...glassPill, padding:4, display:"flex", gap:4, pointerEvents:"auto" }}>
-        {(["chat","wallet"] as Phase[]).map(p => {
-          const on = phase === p;
-          return (
-            <T key={p} onClick={() => {
-              setPhase(p); closeSub();
-              if (p === "wallet" && (screen === "chat" || screen === "chat-view" || screen === "profile")) setScreen("home");
-              if (p === "chat" && (screen === "home" || screen === "analytics" || screen === "wallet" || screen === "expenses")) setScreen("chat");
-            }} style={{
-              padding:"6px 16px", borderRadius:999, border:"none",
-              background: on ? "linear-gradient(135deg,#5eead4,#06b6d4)" : "transparent",
-              color: on ? "#001535" : "rgba(255,255,255,0.7)",
-              fontSize:11, fontWeight:800, letterSpacing:0.5, textTransform:"uppercase",
-              minHeight:30,
-            }}>{p}</T>
-          );
-        })}
-      </div>
+      {/* Phase toggle circle */}
+      <T onClick={switchPhase} active="rgba(94,234,212,0.18)" style={{
+        ...glassPill, borderRadius:"50%", width:56, height:56,
+        display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:1,
+        color:AC, pointerEvents:"auto", padding:0,
+      }} aria-label={`Switch to ${toggleLabel}`}>
+        <ToggleIcon size={17} color={AC}/>
+        <span style={{ fontSize:8, fontWeight:700, letterSpacing:0.3, textTransform:"uppercase", color:AC }}>{toggleLabel}</span>
+      </T>
 
       {/* Menu pill */}
-      <div style={{ ...glassPill, padding:8, display:"flex", gap:4, pointerEvents:"auto" }}>
+      <div style={{ ...glassPill, borderRadius:999, padding:5, display:"flex", gap:2, pointerEvents:"auto" }}>
         {menu.map(item => (
           <T key={item.id} onClick={item.fn} active="rgba(94,234,212,0.12)" style={{
-            display:"flex", flexDirection:"column", alignItems:"center", gap:2,
-            padding:"8px 14px", borderRadius:999, border:"none",
-            background: item.on ? "rgba(94,234,212,0.14)" : "transparent",
+            display:"flex", flexDirection:"column", alignItems:"center", gap:1,
+            padding:"7px 11px", borderRadius:999, border:"none",
+            background: item.on ? "rgba(94,234,212,0.16)" : "transparent",
             color: item.on ? AC : "rgba(255,255,255,0.55)",
-            minWidth:58, minHeight:48,
+            minWidth:50, minHeight:46,
           }}>
-            <item.Icon size={19} color={item.on ? AC : "rgba(255,255,255,0.55)"}/>
+            <item.Icon size={17} color={item.on ? AC : "rgba(255,255,255,0.55)"}/>
             <span style={{ fontSize:9, fontWeight: item.on ? 700 : 500 }}>{item.label}</span>
           </T>
         ))}
