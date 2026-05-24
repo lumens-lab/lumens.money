@@ -437,7 +437,8 @@ type SubScreen =
   | "backup" | "account-settings" | "income-cats" | "expense-cats";
 type Sheet =
   | null | "send" | "add-card" | "month-picker" | "budget-edit"
-  | "currency-picker" | "language-picker" | "add-account" | "add-expense";
+  | "currency-picker" | "language-picker" | "add-account" | "add-expense"
+  | "swap" | "receive";
 type Phase = "chat" | "wallet";
 
 function HazelPayApp() {
@@ -559,6 +560,12 @@ function HazelPayApp() {
   const [expNote, setExpNote] = useState("");
   const [expReceipt, setExpReceipt] = useState<string>("");
   const [viewReceipt, setViewReceipt] = useState<string>("");
+
+  // Swap & Receive
+  const [swapFrom, setSwapFrom] = useState("btc");
+  const [swapTo, setSwapTo] = useState("eth");
+  const [swapAmt, setSwapAmt] = useState("");
+  const [recvAsset, setRecvAsset] = useState("btc");
 
   const openSheet = (id: Sheet) => setSheet(id);
   const closeSheet = () => setSheet(null);
@@ -777,7 +784,7 @@ function HazelPayApp() {
 
   /* ─── HOME ─── */
   const HomeScreen = (
-    <div style={{ flex:1, overflowY:"auto", padding:"20px 20px 100px", animation:"afu .3s ease-out" }}>
+    <div style={{ flex:1, overflowY:"auto", padding:"20px 20px 140px", animation:"afu .3s ease-out" }}>
       <div className="safe-top" style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:24 }}>
         <div>
           <div style={{ fontSize:12, color:S, fontWeight:500 }}>{greeting}</div>
@@ -812,8 +819,8 @@ function HazelPayApp() {
       <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:10, marginBottom:24 }}>
         {[
           { Icon:Send, label:"Send", clr:AC, bg:"rgba(94,234,212,0.08)", fn: () => { setSendStep(1); setSendRecip(null); setSendMeth(null); openSheet("send"); } },
-          { Icon:Download, label:"Receive", clr:GN, bg:"rgba(52,211,153,0.08)", fn: () => toast("Show receive QR") },
-          { Icon:ArrowLeftRight, label:"Swap", clr:BL, bg:"rgba(96,165,250,0.08)", fn: () => setScreen("wallet") },
+          { Icon:Download, label:"Receive", clr:GN, bg:"rgba(52,211,153,0.08)", fn: () => openSheet("receive") },
+          { Icon:ArrowLeftRight, label:"Swap", clr:BL, bg:"rgba(96,165,250,0.08)", fn: () => openSheet("swap") },
           { Icon:Users, label:"People", clr:PP, bg:"rgba(192,132,252,0.08)", fn: () => openSub("find-people") },
         ].map(a => (
           <T key={a.label} onClick={a.fn} style={{ ...gl(a.bg, 16, { boxShadow:"none", padding:0 }), display:"flex", flexDirection:"column", alignItems:"center", gap:6, padding:"14px 6px", color:a.clr, minHeight:74 }}>
@@ -863,7 +870,7 @@ function HazelPayApp() {
   }, [budgetStart, budgetEnd]);
 
   const AnalyticsScreen = (
-    <div style={{ flex:1, overflowY:"auto", padding:"20px 20px 100px", animation:"afu .3s ease-out" }}>
+    <div style={{ flex:1, overflowY:"auto", padding:"20px 20px 140px", animation:"afu .3s ease-out" }}>
       <div className="safe-top" style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:20 }}>
         <div>
           <h2 style={{ fontSize:22, fontWeight:700, color:W }}>Budget</h2>
@@ -959,7 +966,7 @@ function HazelPayApp() {
 
   /* ─── WALLET (merged) ─── */
   const WalletScreen = (
-    <div style={{ flex:1, overflowY:"auto", padding:"20px 20px 100px", animation:"afu .3s ease-out" }}>
+    <div style={{ flex:1, overflowY:"auto", padding:"20px 20px 140px", animation:"afu .3s ease-out" }}>
       <div className="safe-top" style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:20 }}>
         <h2 style={{ fontSize:22, fontWeight:700, color:W }}>Assets</h2>
         <T onClick={() => openSheet("add-card")} style={{ ...gl("rgba(94,234,212,0.1)", 14, { boxShadow:"none", border:"1px solid rgba(94,234,212,0.25)" }), display:"flex", alignItems:"center", gap:6, padding:"8px 12px", color:AC, fontSize:12, fontWeight:700 }}>
@@ -1019,7 +1026,7 @@ function HazelPayApp() {
 
   /* ─── CHAT ─── */
   const ChatScreen = (
-    <div style={{ flex:1, overflowY:"auto", padding:"20px 20px 100px", animation:"afu .3s ease-out" }}>
+    <div style={{ flex:1, overflowY:"auto", padding:"20px 20px 140px", animation:"afu .3s ease-out" }}>
       <div className="safe-top" style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:20 }}>
         <h2 style={{ fontSize:22, fontWeight:700, color:W }}>Chat</h2>
         <T onClick={() => openSub("find-people")} style={{ ...gl("rgba(255,255,255,0.07)", 14, { boxShadow:"none", padding:0 }), width:40, height:40, display:"flex", alignItems:"center", justifyContent:"center", color:S }}>
@@ -1160,7 +1167,7 @@ function HazelPayApp() {
   /* ─── PROFILE ─── */
   const initials = profName.split(" ").map(w => w[0]).join("").substring(0, 2).toUpperCase();
   const ProfileScreen = (
-    <div style={{ flex:1, overflowY:"auto", paddingBottom:100, animation:"afu .3s ease-out" }}>
+    <div style={{ flex:1, overflowY:"auto", paddingBottom:140, animation:"afu .3s ease-out" }}>
       {/* Cover */}
       <div className="safe-top" style={{
         position:"relative", height:170,
@@ -1347,7 +1354,7 @@ function HazelPayApp() {
           <input autoFocus value={fpQuery} onChange={e => setFpQuery(e.target.value)} placeholder="Name, email, phone or @user" style={{ width:"100%", padding:"12px 16px 12px 40px", ...gl(), color:W, fontSize:13, outline:"none", minHeight:48 }}/>
         </div>
       </div>
-      <div style={{ flex:1, overflowY:"auto", padding:"0 20px 24px" }}>
+      <div style={{ flex:1, overflowY:"auto", padding:"0 20px 150px" }}>
         {!fpQuery ? (
           <div style={{ textAlign:"center", color:S, fontSize:13, padding:"40px 20px" }}>Start typing to find people on HazelPay</div>
         ) : filteredFP.length === 0 ? (
@@ -1390,7 +1397,7 @@ function HazelPayApp() {
           }}>Last {n} {n === 1 ? "month" : "months"}</T>
         ))}
       </div>
-      <div style={{ flex:1, overflowY:"auto", padding:"0 20px 24px" }}>
+      <div style={{ flex:1, overflowY:"auto", padding:"0 20px 150px" }}>
         {catDetailGroups.length === 0 ? (
           <div style={{ textAlign:"center", color:S, fontSize:13, padding:"40px 20px" }}>No activities in this range</div>
         ) : catDetailGroups.map(grp => {
@@ -1431,7 +1438,7 @@ function HazelPayApp() {
         </T>
         <h3 style={{ flex:1, fontSize:17, color:W, fontWeight:700 }}>Settings</h3>
       </div>
-      <div style={{ flex:1, overflowY:"auto", padding:"0 20px 24px" }}>
+      <div style={{ flex:1, overflowY:"auto", padding:"0 20px 150px" }}>
         {[
           { Icon:Globe, label:"Preferred Currency", val:`${prefCurrency.code} (${prefCurrency.sym}) — ${prefCurrency.name}`, clr:AC, bg:"rgba(94,234,212,0.12)", fn: () => { setCurrencySearch(""); openSheet("currency-picker"); } },
           { Icon:Languages, label:"Language", val:prefLanguage, clr:BL, bg:"rgba(96,165,250,0.12)", fn: () => openSheet("language-picker") },
@@ -1466,7 +1473,7 @@ function HazelPayApp() {
         </T>
         <h3 style={{ flex:1, fontSize:17, color:W, fontWeight:700 }}>Backup</h3>
       </div>
-      <div style={{ flex:1, overflowY:"auto", padding:"6px 20px 24px" }}>
+      <div style={{ flex:1, overflowY:"auto", padding:"6px 20px 150px" }}>
         <div style={{ ...gl(), padding:16, marginBottom:14 }}>
           <div style={{ fontSize:13, color:W, fontWeight:700 }}>Cloud Backup</div>
           <div style={{ fontSize:12, color:S, marginTop:4, lineHeight:1.5 }}>Securely store your encrypted data so you can restore it on a different device.</div>
@@ -1511,7 +1518,7 @@ function HazelPayApp() {
           <Plus size={12}/> Add
         </T>
       </div>
-      <div style={{ flex:1, overflowY:"auto", padding:"6px 20px 24px" }}>
+      <div style={{ flex:1, overflowY:"auto", padding:"6px 20px 150px" }}>
         {accounts.length === 0 ? (
           <div style={{ ...gl(), padding:20, textAlign:"center", color:S, fontSize:13 }}>No accounts linked</div>
         ) : accounts.map(acc => (
@@ -1557,7 +1564,7 @@ function HazelPayApp() {
           setList([...list, v]); setNewVal("");
         }} style={{ background:AC, color:"#001535", border:"none", padding:"0 16px", borderRadius:12, fontSize:13, fontWeight:700, minHeight:46 }}>Add</T>
       </div>
-      <div style={{ flex:1, overflowY:"auto", padding:"0 20px 24px" }}>
+      <div style={{ flex:1, overflowY:"auto", padding:"0 20px 150px" }}>
         {list.map(c => (
           <div key={c} style={{ ...gl(), padding:12, display:"flex", alignItems:"center", gap:12, marginBottom:8 }}>
             <div style={{ fontSize:13, color:W, fontWeight:600, flex:1 }}>{c}</div>
@@ -1967,7 +1974,7 @@ function HazelPayApp() {
   };
 
   const ExpensesScreen = (
-    <div style={{ flex:1, overflowY:"auto", padding:"20px 20px 160px", animation:"afu .3s ease-out" }}>
+    <div style={{ flex:1, overflowY:"auto", padding:"20px 20px 150px", animation:"afu .3s ease-out" }}>
       <div className="safe-top" style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:20 }}>
         <div>
           <h2 style={{ fontSize:22, fontWeight:700, color:W, margin:0 }}>Expenses</h2>
@@ -2038,7 +2045,7 @@ function HazelPayApp() {
     <>
       <Backdrop onClick={closeSheet}/>
       <SheetWrap>
-        <div style={{ padding:"6px 20px 24px", overflowY:"auto" }}>
+        <div style={{ padding:"6px 20px 150px", overflowY:"auto" }}>
           <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:18 }}>
             <h3 style={{ color:W, fontSize:18, fontWeight:700, margin:0 }}>New Expense</h3>
             <T onClick={closeSheet} style={{ ...gl("rgba(255,255,255,0.07)","50%",{boxShadow:"none",padding:0}), width:34, height:34, display:"flex", alignItems:"center", justifyContent:"center", color:S }}>
@@ -2118,68 +2125,232 @@ function HazelPayApp() {
     </>
   );
 
+  /* ─── Swap Sheet ─── */
+  const FIAT_RECV = [
+    { id:"zar", sym:"R", name:"South African Rand", code:"ZAR", clr:"#34d399", addr:"PayShap: 067 555 0199" },
+    { id:"usd", sym:"$", name:"US Dollar", code:"USD", clr:"#60a5fa", addr:"ACH 4583 9921 0042 · Routing 121000358" },
+    { id:"eur", sym:"€", name:"Euro", code:"EUR", clr:"#fbbf24", addr:"IBAN DE89 3704 0044 0532 0130 00" },
+  ];
+  const RECV_ASSETS: { id:string; name:string; sym:string; clr:string; addr:string; kind:"crypto"|"fiat" }[] = [
+    ...CRYPTO.map(c => ({ id:c.id, name:c.name, sym:c.sym, clr:c.clr, kind:"crypto" as const,
+      addr:
+        c.id==="btc" ? "bc1qhz2k4r9pq7l5fgxz8u3y0n4m2vd6w8t9c3xfah" :
+        c.id==="eth" ? "0x9aF3c52E1bD7c0e8b4F2A1d3E6c5B9f0a2D4c8E1" :
+        c.id==="xlm" ? "GA7QYNF7SOWQ3GLR2BGMZEHXAVIRZA4KVWLTJJFC7MGXUA74P7UJUWDA" :
+        c.id==="xrp" ? "rN7n7otQDd6FczFgLdSqtcsAUxDkw6fzRH" :
+        c.id==="usdc" ? "0x4F2B8c9D1E3a5F7B6c8D9e0a1B2c3D4e5F6a7B8c (ERC-20)" :
+        c.id==="usdt" ? "TJYeasTPa6gpEEfYYZh4otVwzM1HnL7K4u (TRC-20)" :
+        c.id==="ada" ? "addr1qx2fxv2umyhttkxyxp8x0dlpdt3k6cwng5pxj3jhsydzer3jcu5d8ps7zex2k2xt3uqxgjqnnj83ws8lhrn648jjxtwq2ytjqp" :
+        "0.0.4382991"
+    })),
+    ...FIAT_RECV.map(f => ({ id:f.id, name:f.name, sym:f.sym, clr:f.clr, kind:"fiat" as const, addr:f.addr })),
+  ];
+  const swapFromAsset = CRYPTO.find(c => c.id === swapFrom) || CRYPTO[0];
+  const swapToAsset = CRYPTO.find(c => c.id === swapTo) || CRYPTO[1];
+  const swapAmtNum = parseFloat(swapAmt) || 0;
+  const swapRate = swapFromAsset.price / swapToAsset.price;
+  const swapReceive = swapAmtNum * swapRate;
+  const swapFee = swapAmtNum * 0.003;
+
+  const SwapSheet = sheet === "swap" && (
+    <>
+      <Backdrop onClick={closeSheet}/>
+      <SheetWrap height="auto">
+        <div style={{ padding:"4px 4px 8px" }}>
+          <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:18 }}>
+            <h3 style={{ fontSize:18, color:W, fontWeight:700 }}>Swap</h3>
+            <T onClick={closeSheet} style={{ width:36, height:36, ...gl("rgba(255,255,255,0.06)","50%",{boxShadow:"none",padding:0}), display:"flex", alignItems:"center", justifyContent:"center", color:S }}><X size={16}/></T>
+          </div>
+
+          {/* From */}
+          <div style={{ ...gl(), padding:14, marginBottom:8 }}>
+            <div style={{ display:"flex", justifyContent:"space-between", marginBottom:8 }}>
+              <span style={{ fontSize:11, color:S, fontWeight:600 }}>You pay</span>
+              <span style={{ fontSize:11, color:S }}>Bal: {swapFromAsset.bal} {swapFromAsset.sym}</span>
+            </div>
+            <div style={{ display:"flex", gap:10, alignItems:"center" }}>
+              <select value={swapFrom} onChange={e => setSwapFrom(e.target.value)} style={{ background:"rgba(255,255,255,0.06)", color:W, border:"1px solid rgba(255,255,255,0.1)", borderRadius:12, padding:"10px 12px", fontSize:13, fontWeight:700, outline:"none", minWidth:110 }}>
+                {CRYPTO.map(c => <option key={c.id} value={c.id} style={{background:"#001535"}}>{c.sym}</option>)}
+              </select>
+              <input type="number" inputMode="decimal" value={swapAmt} onChange={e => setSwapAmt(e.target.value)} placeholder="0.00" style={{ flex:1, background:"transparent", border:"none", color:W, fontSize:22, fontWeight:700, outline:"none", textAlign:"right", minWidth:0 }}/>
+            </div>
+            <div style={{ display:"flex", gap:6, marginTop:10 }}>
+              {[25,50,75,100].map(pct => (
+                <T key={pct} onClick={() => setSwapAmt(String(+(swapFromAsset.bal * pct/100).toFixed(6)))} style={{ flex:1, padding:"6px 0", borderRadius:8, background:"rgba(94,234,212,0.08)", border:"1px solid rgba(94,234,212,0.2)", color:AC, fontSize:11, fontWeight:700 }}>{pct === 100 ? "MAX" : pct + "%"}</T>
+              ))}
+            </div>
+          </div>
+
+          {/* Swap arrow */}
+          <div style={{ display:"flex", justifyContent:"center", margin:"-2px 0" }}>
+            <T onClick={() => { const a = swapFrom; setSwapFrom(swapTo); setSwapTo(a); }} style={{ width:38, height:38, borderRadius:"50%", background:"linear-gradient(135deg,#5eead4,#06b6d4)", border:"3px solid #001a3d", color:"#001535", display:"flex", alignItems:"center", justifyContent:"center", padding:0, zIndex:2 }}>
+              <ArrowLeftRight size={16} style={{transform:"rotate(90deg)"}}/>
+            </T>
+          </div>
+
+          {/* To */}
+          <div style={{ ...gl(), padding:14, marginBottom:14 }}>
+            <div style={{ display:"flex", justifyContent:"space-between", marginBottom:8 }}>
+              <span style={{ fontSize:11, color:S, fontWeight:600 }}>You receive</span>
+              <span style={{ fontSize:11, color:S }}>Bal: {swapToAsset.bal} {swapToAsset.sym}</span>
+            </div>
+            <div style={{ display:"flex", gap:10, alignItems:"center" }}>
+              <select value={swapTo} onChange={e => setSwapTo(e.target.value)} style={{ background:"rgba(255,255,255,0.06)", color:W, border:"1px solid rgba(255,255,255,0.1)", borderRadius:12, padding:"10px 12px", fontSize:13, fontWeight:700, outline:"none", minWidth:110 }}>
+                {CRYPTO.map(c => <option key={c.id} value={c.id} style={{background:"#001535"}}>{c.sym}</option>)}
+              </select>
+              <div style={{ flex:1, fontSize:22, fontWeight:700, color:W, textAlign:"right", minWidth:0, overflow:"hidden", textOverflow:"ellipsis" }}>
+                {swapReceive ? swapReceive.toFixed(6) : "0.00"}
+              </div>
+            </div>
+          </div>
+
+          {/* Rate info */}
+          <div style={{ ...gl("rgba(94,234,212,0.05)", 14, { boxShadow:"none", border:"1px solid rgba(94,234,212,0.15)" }), padding:12, marginBottom:14, fontSize:12 }}>
+            <div style={{ display:"flex", justifyContent:"space-between", marginBottom:6, color:S }}>
+              <span>Rate</span><span style={{color:W, fontWeight:600}}>1 {swapFromAsset.sym} ≈ {swapRate.toFixed(6)} {swapToAsset.sym}</span>
+            </div>
+            <div style={{ display:"flex", justifyContent:"space-between", marginBottom:6, color:S }}>
+              <span>Network fee</span><span style={{color:W, fontWeight:600}}>{swapFee.toFixed(6)} {swapFromAsset.sym}</span>
+            </div>
+            <div style={{ display:"flex", justifyContent:"space-between", color:S }}>
+              <span>Estimated time</span><span style={{color:GN, fontWeight:600}}>~30 sec</span>
+            </div>
+          </div>
+
+          <T onClick={() => {
+            if (!swapAmtNum) return toast("Enter an amount");
+            if (swapAmtNum > swapFromAsset.bal) return toast("Insufficient balance");
+            if (swapFrom === swapTo) return toast("Choose a different asset");
+            toast(`Swapped ${swapAmtNum} ${swapFromAsset.sym} → ${swapReceive.toFixed(6)} ${swapToAsset.sym}`);
+            setSwapAmt(""); closeSheet();
+          }} style={{ width:"100%", padding:"15px", background:"linear-gradient(135deg,#5eead4,#06b6d4)", color:"#001535", border:"none", borderRadius:16, fontSize:15, fontWeight:800, minHeight:54 }}>
+            Review Swap
+          </T>
+        </div>
+      </SheetWrap>
+    </>
+  );
+
+  /* ─── Receive Sheet ─── */
+  const recvAssetObj = RECV_ASSETS.find(a => a.id === recvAsset) || RECV_ASSETS[0];
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&bgcolor=ffffff&color=001535&margin=8&data=${encodeURIComponent(recvAssetObj.addr)}`;
+
+  const ReceiveSheet = sheet === "receive" && (
+    <>
+      <Backdrop onClick={closeSheet}/>
+      <SheetWrap height="auto">
+        <div style={{ padding:"4px 4px 8px" }}>
+          <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:14 }}>
+            <h3 style={{ fontSize:18, color:W, fontWeight:700 }}>Receive</h3>
+            <T onClick={closeSheet} style={{ width:36, height:36, ...gl("rgba(255,255,255,0.06)","50%",{boxShadow:"none",padding:0}), display:"flex", alignItems:"center", justifyContent:"center", color:S }}><X size={16}/></T>
+          </div>
+
+          <div style={{ display:"flex", gap:6, overflowX:"auto", paddingBottom:8, marginBottom:14 }}>
+            {RECV_ASSETS.map(a => {
+              const on = a.id === recvAsset;
+              return (
+                <T key={a.id} onClick={() => setRecvAsset(a.id)} style={{
+                  padding:"7px 12px", borderRadius:999, fontSize:12, fontWeight:700, whiteSpace:"nowrap",
+                  background: on ? "rgba(94,234,212,0.18)" : "rgba(255,255,255,0.05)",
+                  color: on ? AC : S, border: on ? "1px solid rgba(94,234,212,0.35)" : "1px solid transparent",
+                }}>{a.sym} <span style={{ opacity:0.6, fontWeight:500 }}>{a.kind === "fiat" ? "· fiat" : ""}</span></T>
+              );
+            })}
+          </div>
+
+          <div style={{ ...gl(), padding:18, display:"flex", flexDirection:"column", alignItems:"center", marginBottom:14 }}>
+            <div style={{ width:220, height:220, background:"#fff", borderRadius:18, padding:8, display:"flex", alignItems:"center", justifyContent:"center" }}>
+              <img src={qrUrl} alt={`${recvAssetObj.name} address QR`} width={200} height={200} style={{ display:"block" }}/>
+            </div>
+            <div style={{ marginTop:14, display:"flex", alignItems:"center", gap:8 }}>
+              <div style={{ width:30, height:30, borderRadius:"50%", background:recvAssetObj.clr, display:"flex", alignItems:"center", justifyContent:"center", color:"#001535", fontSize:11, fontWeight:800 }}>{recvAssetObj.sym.slice(0,2)}</div>
+              <div>
+                <div style={{ fontSize:13, color:W, fontWeight:700 }}>{recvAssetObj.name}</div>
+                <div style={{ fontSize:10, color:S }}>{recvAssetObj.kind === "crypto" ? "Send only " + recvAssetObj.sym + " to this address" : "Send via your bank or instant payment"}</div>
+              </div>
+            </div>
+          </div>
+
+          <div style={{ ...gl("rgba(94,234,212,0.05)", 14, { boxShadow:"none", border:"1px solid rgba(94,234,212,0.18)" }), padding:12, marginBottom:14 }}>
+            <div style={{ fontSize:10, color:S, fontWeight:700, textTransform:"uppercase", letterSpacing:1, marginBottom:6 }}>{recvAssetObj.kind === "crypto" ? "Wallet address" : "Account details"}</div>
+            <div style={{ fontSize:12, color:W, fontWeight:600, wordBreak:"break-all", lineHeight:1.5 }}>{recvAssetObj.addr}</div>
+          </div>
+
+          <div style={{ display:"flex", gap:8 }}>
+            <T onClick={() => {
+              if (navigator.clipboard) navigator.clipboard.writeText(recvAssetObj.addr);
+              toast("Address copied");
+            }} style={{ flex:1, background:"linear-gradient(135deg,#5eead4,#06b6d4)", color:"#001535", border:"none", padding:"14px", borderRadius:14, fontSize:13, fontWeight:800, minHeight:50 }}>
+              Copy Address
+            </T>
+            <T onClick={() => {
+              if ((navigator as Navigator & { share?: (d: ShareData) => Promise<void> }).share) {
+                (navigator as Navigator & { share: (d: ShareData) => Promise<void> }).share({ title:`My ${recvAssetObj.name} address`, text:recvAssetObj.addr }).catch(() => {});
+              } else { toast("Sharing not supported"); }
+            }} style={{ flex:1, ...gl("rgba(255,255,255,0.06)", 14, { boxShadow:"none", border:"1px solid rgba(255,255,255,0.1)" }), color:W, padding:"14px", fontSize:13, fontWeight:800, minHeight:50 }}>
+              Share
+            </T>
+          </div>
+        </div>
+      </SheetWrap>
+    </>
+  );
+
+
   /* ─── FLOATING GLASS NAV ─── */
   type NavItem = { id:string; Icon:LucideIcon; label:string; fn:() => void; on:boolean };
   const walletMenu: NavItem[] = [
-    { id:"to-chat", Icon:MessageCircle, label:"Chat", fn:() => { closeSub(); setPhase("chat"); setScreen("chat"); }, on:false },
     { id:"analytics", Icon:BarChart3, label:"Budget", fn:() => { closeSub(); setPhase("wallet"); setScreen("analytics"); }, on: screen === "analytics" },
-    { id:"assets", Icon:WalletIcon, label:"Assets", fn:() => { closeSub(); setPhase("wallet"); setScreen("wallet"); }, on: screen === "wallet" },
     { id:"expenses", Icon:FileText, label:"Expenses", fn:() => { closeSub(); setPhase("wallet"); setScreen("expenses"); }, on: screen === "expenses" },
-    { id:"settings", Icon:SettingsIcon, label:"Settings", fn:() => openSub("settings"), on: subScreen === "settings" },
+    { id:"settings", Icon:SettingsIcon, label:"Settings", fn:() => openSub("settings"), on: subScreen === "settings" || subScreen === "backup" || subScreen === "account-settings" || subScreen === "income-cats" || subScreen === "expense-cats" },
   ];
   const chatMenu: NavItem[] = [
-    { id:"to-assets", Icon:WalletIcon, label:"Assets", fn:() => { closeSub(); setPhase("wallet"); setScreen("wallet"); }, on: screen === "wallet" },
     { id:"find", Icon:Users, label:"Find", fn:() => openSub("find-people"), on: subScreen === "find-people" },
-    { id:"chat", Icon:MessageCircle, label:"Chat", fn:() => { closeSub(); setPhase("chat"); setScreen("chat"); }, on: screen === "chat" || screen === "chat-view" },
     { id:"profile", Icon:UserIcon, label:"Profile", fn:() => { closeSub(); setPhase("chat"); setScreen("profile"); }, on: screen === "profile" },
   ];
   const menu = phase === "wallet" ? walletMenu : chatMenu;
+  const ToggleIcon = phase === "wallet" ? MessageCircle : WalletIcon;
+  const toggleLabel = phase === "wallet" ? "Chat" : "Wallet";
+  const switchPhase = () => {
+    closeSub();
+    if (phase === "wallet") { setPhase("chat"); setScreen("chat"); }
+    else { setPhase("wallet"); setScreen("home"); }
+  };
 
   const glassPill: CSSProperties = {
-    background:"rgba(10,30,60,0.45)",
+    background:"rgba(10,30,60,0.55)",
     backdropFilter:"blur(28px) saturate(180%)",
     WebkitBackdropFilter:"blur(28px) saturate(180%)",
     border:"1px solid rgba(255,255,255,0.14)",
-    borderRadius:999,
     boxShadow:"0 12px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.12)",
   };
 
   const FloatingNav = (
     <div className="safe-bottom" style={{
       position:"absolute", bottom:14, left:0, right:0, zIndex:6,
-      display:"flex", flexDirection:"column", alignItems:"center", gap:10, pointerEvents:"none",
+      display:"flex", justifyContent:"center", alignItems:"center", gap:8, pointerEvents:"none", padding:"0 12px",
     }}>
-      {/* Phase toggle pill */}
-      <div style={{ ...glassPill, padding:4, display:"flex", gap:4, pointerEvents:"auto" }}>
-        {(["chat","wallet"] as Phase[]).map(p => {
-          const on = phase === p;
-          return (
-            <T key={p} onClick={() => {
-              setPhase(p); closeSub();
-              if (p === "wallet" && (screen === "chat" || screen === "chat-view" || screen === "profile")) setScreen("home");
-              if (p === "chat" && (screen === "home" || screen === "analytics" || screen === "wallet" || screen === "expenses")) setScreen("chat");
-            }} style={{
-              padding:"6px 16px", borderRadius:999, border:"none",
-              background: on ? "linear-gradient(135deg,#5eead4,#06b6d4)" : "transparent",
-              color: on ? "#001535" : "rgba(255,255,255,0.7)",
-              fontSize:11, fontWeight:800, letterSpacing:0.5, textTransform:"uppercase",
-              minHeight:30,
-            }}>{p}</T>
-          );
-        })}
-      </div>
+      {/* Phase toggle circle */}
+      <T onClick={switchPhase} active="rgba(94,234,212,0.18)" style={{
+        ...glassPill, borderRadius:"50%", width:56, height:56,
+        display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:1,
+        color:AC, pointerEvents:"auto", padding:0,
+      }} aria-label={`Switch to ${toggleLabel}`}>
+        <ToggleIcon size={17} color={AC}/>
+        <span style={{ fontSize:8, fontWeight:700, letterSpacing:0.3, textTransform:"uppercase", color:AC }}>{toggleLabel}</span>
+      </T>
 
       {/* Menu pill */}
-      <div style={{ ...glassPill, padding:8, display:"flex", gap:4, pointerEvents:"auto" }}>
+      <div style={{ ...glassPill, borderRadius:999, padding:5, display:"flex", gap:2, pointerEvents:"auto" }}>
         {menu.map(item => (
           <T key={item.id} onClick={item.fn} active="rgba(94,234,212,0.12)" style={{
-            display:"flex", flexDirection:"column", alignItems:"center", gap:2,
-            padding:"8px 14px", borderRadius:999, border:"none",
-            background: item.on ? "rgba(94,234,212,0.14)" : "transparent",
+            display:"flex", flexDirection:"column", alignItems:"center", gap:1,
+            padding:"7px 11px", borderRadius:999, border:"none",
+            background: item.on ? "rgba(94,234,212,0.16)" : "transparent",
             color: item.on ? AC : "rgba(255,255,255,0.55)",
-            minWidth:58, minHeight:48,
+            minWidth:50, minHeight:46,
           }}>
-            <item.Icon size={19} color={item.on ? AC : "rgba(255,255,255,0.55)"}/>
+            <item.Icon size={17} color={item.on ? AC : "rgba(255,255,255,0.55)"}/>
             <span style={{ fontSize:9, fontWeight: item.on ? 700 : 500 }}>{item.label}</span>
           </T>
         ))}
@@ -2249,6 +2420,8 @@ function HazelPayApp() {
           {LanguagePickerSheet}
           {AddAccountSheet}
           {AddExpenseSheet}
+          {SwapSheet}
+          {ReceiveSheet}
 
           {viewReceipt && (
             <>
@@ -2267,7 +2440,7 @@ function HazelPayApp() {
             </>
           )}
 
-          {screen !== "chat-view" && !subScreen && !sheet && FloatingNav}
+          {screen !== "chat-view" && subScreen !== "edit-profile" && subScreen !== "category-detail" && !sheet && FloatingNav}
 
           {toastMsg && (
             <div style={{
