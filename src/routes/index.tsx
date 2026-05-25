@@ -2484,6 +2484,10 @@ function HazelPayApp() {
           {subScreen === "account-settings" && AccountSettingsScreen}
           {subScreen === "income-cats" && renderCatEditor("Income Categories", incomeCats, setIncomeCats, newIncomeCat, setNewIncomeCat, 16)}
           {subScreen === "expense-cats" && renderCatEditor("Expense Categories", expenseCats, setExpenseCats, newExpenseCat, setNewExpenseCat, 16)}
+          {subScreen === "notifications" && NotificationsScreen}
+          {subScreen === "appearance" && AppearanceScreen}
+          {subScreen === "security" && SecurityScreen}
+          {subScreen === "help" && HelpSupportScreen}
 
           {SendSheet}
           {AddCardSheet}
@@ -2495,6 +2499,8 @@ function HazelPayApp() {
           {AddExpenseSheet}
           {SwapSheet}
           {ReceiveSheet}
+          {QrPaySheet}
+          {PinSheet}
 
           {viewReceipt && (
             <>
