@@ -1513,6 +1513,8 @@ function HazelPayApp() {
           { Icon:Briefcase, label:"Account Settings", val:`${accounts.length} account${accounts.length===1?"":"s"} linked`, clr:GN, bg:"rgba(52,211,153,0.12)", fn: () => openSub("account-settings") },
           { Icon:TrendingUp, label:"Income Categories", val:`${incomeCats.length} categories`, clr:"#fbbf24", bg:"rgba(251,191,36,0.12)", fn: () => openSub("income-cats") },
           { Icon:ShoppingBag, label:"Expense Categories", val:`${expenseCats.length} categories`, clr:"#f87171", bg:"rgba(248,113,113,0.12)", fn: () => openSub("expense-cats") },
+          { Icon:Bell, label:"Notifications", val:notif.pushAll ? "Push enabled" : "Push muted", clr:"#fbbf24", bg:"rgba(251,191,36,0.12)", fn: () => openSub("notifications") },
+          { Icon:Palette, label:"Appearance", val:`${themeObj.name} · ${themeObj.light ? "Light" : "Dark"}`, clr:PP, bg:"rgba(192,132,252,0.12)", fn: () => openSub("appearance") },
         ].map(row => (
           <T key={row.label} onClick={row.fn} active="rgba(255,255,255,0.04)" style={{
             width:"100%", ...gl(), padding:14, display:"flex", alignItems:"center", gap:12, marginBottom:10, textAlign:"left",
