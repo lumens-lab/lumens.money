@@ -859,7 +859,7 @@ function HazelPayApp() {
           background: profPic ? `center/cover url(${profPic})` : "linear-gradient(135deg,#5eead4,#06b6d4)",
           border:"1px solid rgba(255,255,255,0.18)", display:"flex", alignItems:"center", justifyContent:"center",
           color:W, fontSize:14, fontWeight:800,
-        }}>{!profPic && initials}</T>
+        }}>{!profPic && profName.split(" ").map(w => w[0]).join("").substring(0,2).toUpperCase()}</T>
       </div>
 
       <div style={{ marginBottom: 24 }}>
