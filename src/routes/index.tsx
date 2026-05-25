@@ -854,9 +854,12 @@ function HazelPayApp() {
           <div style={{ fontSize:12, color:S, fontWeight:500 }}>{greeting}</div>
           <div style={{ fontSize:22, color:W, fontWeight:700, marginTop:2 }}>{profName}</div>
         </div>
-        <T onClick={() => toast("No new notifications")} style={{ ...gl("rgba(255,255,255,0.07)", 14, { boxShadow:"none", padding:0 }), width:44, height:44, display:"flex", alignItems:"center", justifyContent:"center", color:S }}>
-          <Bell size={20} />
-        </T>
+        <T onClick={() => { setPhase("chat"); setScreen("profile"); }} aria-label="Profile" style={{
+          width:44, height:44, borderRadius:"50%", padding:0, overflow:"hidden",
+          background: profPic ? `center/cover url(${profPic})` : "linear-gradient(135deg,#5eead4,#06b6d4)",
+          border:"1px solid rgba(255,255,255,0.18)", display:"flex", alignItems:"center", justifyContent:"center",
+          color:W, fontSize:14, fontWeight:800,
+        }}>{!profPic && initials}</T>
       </div>
 
       <div style={{ marginBottom: 24 }}>
