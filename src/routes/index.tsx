@@ -14,6 +14,7 @@ import {
   Globe, Languages, Cloud, FileSpreadsheet, FileText, FileType, Camera,
   Trash2, Eye, EyeOff, Wallet, Briefcase, Heart, Plane, Film, Zap,
   Wifi, Home as HouseIcon, GraduationCap, Stethoscope, Gift, Dumbbell,
+  Palette, Sun, Moon, Fingerprint, Smartphone, KeyRound, Mail, QrCode, ScanLine,
   type LucideIcon,
 } from "lucide-react";
 
@@ -42,6 +43,37 @@ const CARD_THEMES = [
   { bg: "linear-gradient(135deg,#e11d48,#be123c,#9f1239)", label: "Rose" },
   { bg: "linear-gradient(135deg,#f59e0b,#ea580c,#dc2626)", label: "Sunset" },
 ];
+
+/* App themes (Appearance) */
+type AppTheme = {
+  id: string; name: string; desc: string; light: boolean;
+  bg: string; accent: string; text: string;
+};
+const APP_THEMES: AppTheme[] = [
+  { id:"hazel",    name:"HazelPay (default)", desc:"Deep ocean teal — signature look", light:false,
+    bg:"linear-gradient(160deg,#001535 0%,#001e50 18%,#002860 38%,#0a3650 58%,#0d4248 78%,#0a3838 100%)",
+    accent:"#5eead4", text:"#fff" },
+  { id:"warm-dark", name:"Warm Dark", desc:"Burnt-orange accent on graphite", light:false,
+    bg:"linear-gradient(160deg,#111111 0%,#1a1a1a 50%,#242424 100%)",
+    accent:"#E87B3A", text:"#fff" },
+  { id:"graphite", name:"Graphite Mono", desc:"Strictly monochrome luxury", light:false,
+    bg:"linear-gradient(160deg,#0D0D0D 0%,#1A1A1A 50%,#222222 100%)",
+    accent:"#ffffff", text:"#fff" },
+  { id:"lavender", name:"Lavender Glass", desc:"Soft purple-to-blue, light mode", light:true,
+    bg:"linear-gradient(180deg,#E4DEFA 0%,#C9D9F7 50%,#B8D0F5 100%)",
+    accent:"#5B7FE8", text:"#1A1A2E" },
+  { id:"neon",     name:"Neon Dark", desc:"Aggressive neon yellow-green", light:false,
+    bg:"linear-gradient(160deg,#0F0F0F 0%,#1A1A1A 50%,#222222 100%)",
+    accent:"#D4F23A", text:"#fff" },
+  { id:"navy",     name:"Deep Navy", desc:"Institutional blue authority", light:false,
+    bg:"linear-gradient(160deg,#0A1628 0%,#132342 50%,#1A2E52 100%)",
+    accent:"#3D6DF8", text:"#fff" },
+  { id:"warm-grad", name:"Warm Gradient", desc:"Coral hero on white body", light:true,
+    bg:"linear-gradient(135deg,#FF6B6B 0%,#F28B3A 50%,#E8630A 100%)",
+    accent:"#E05030", text:"#111827" },
+];
+
+
 
 type PayMethod = { id:string; name:string; sub:string; icon:LucideIcon; color:string; ic:string; cur:string; sym:string };
 const PAY_METHODS: PayMethod[] = [
@@ -434,15 +466,16 @@ function CardVisual({
 type Screen = "home" | "analytics" | "wallet" | "chat" | "profile" | "chat-view" | "expenses";
 type SubScreen =
   | null | "edit-profile" | "find-people" | "settings" | "category-detail"
-  | "backup" | "account-settings" | "income-cats" | "expense-cats";
+  | "backup" | "account-settings" | "income-cats" | "expense-cats"
+  | "notifications" | "appearance" | "security" | "help";
 type Sheet =
   | null | "send" | "add-card" | "month-picker" | "budget-edit"
   | "currency-picker" | "language-picker" | "add-account" | "add-expense"
-  | "swap" | "receive";
+  | "swap" | "receive" | "qr-pay" | "pin";
 type Phase = "chat" | "wallet";
 
 function HazelPayApp() {
-  const [screen, setScreen] = useState<Screen>("home");
+  const [screen, setScreen] = useState<Screen>("chat");
   const [subScreen, setSubScreen] = useState<SubScreen>(null);
   const [sheet, setSheet] = useState<Sheet>(null);
   const [toastMsg, setToastMsg] = useState("");
@@ -552,7 +585,7 @@ function HazelPayApp() {
   const [chatSearch, setChatSearch] = useState("");
 
   // Nav phase + Expenses form
-  const [phase, setPhase] = useState<Phase>("wallet");
+  const [phase, setPhase] = useState<Phase>("chat");
   const [expCat, setExpCat] = useState<string>("Groceries");
   const [expName, setExpName] = useState("");
   const [expAmt, setExpAmt] = useState("");
@@ -560,6 +593,37 @@ function HazelPayApp() {
   const [expNote, setExpNote] = useState("");
   const [expReceipt, setExpReceipt] = useState<string>("");
   const [viewReceipt, setViewReceipt] = useState<string>("");
+
+  // Appearance / theme
+  const [themeId, setThemeId] = useState<string>("hazel");
+  const themeObj = APP_THEMES.find(t => t.id === themeId) || APP_THEMES[0];
+
+  // Notifications prefs
+  const [notif, setNotif] = useState({
+    pushAll: true, payments: true, requests: true, chat: true,
+    budget: true, security: true, marketing: false, sound: true, vibrate: true,
+  });
+
+  // Security (2FA, biometrics, devices)
+  const [twoFA, setTwoFA] = useState(false);
+  const [biometrics, setBiometrics] = useState(true);
+  const [devices] = useState([
+    { id:1, name:"iPhone 15 Pro", loc:"Cape Town, ZA", current:true, last:"Active now" },
+    { id:2, name:"MacBook Pro", loc:"Cape Town, ZA", current:false, last:"2 hours ago" },
+    { id:3, name:"iPad Air", loc:"Johannesburg, ZA", current:false, last:"3 days ago" },
+  ]);
+
+  // Wallet PIN
+  const [walletPin, setWalletPin] = useState<string>("");
+  const [pinUnlocked, setPinUnlocked] = useState(false);
+  const [pinMode, setPinMode] = useState<"setup-1"|"setup-2"|"verify">("setup-1");
+  const [pinInput, setPinInput] = useState("");
+  const [pinConfirm, setPinConfirm] = useState("");
+
+  // QR pay
+  const [qrPayStep, setQrPayStep] = useState<"scan"|"amount">("scan");
+  const [qrPayAmt, setQrPayAmt] = useState("");
+
 
   // Swap & Receive
   const [swapFrom, setSwapFrom] = useState("btc");
@@ -790,9 +854,12 @@ function HazelPayApp() {
           <div style={{ fontSize:12, color:S, fontWeight:500 }}>{greeting}</div>
           <div style={{ fontSize:22, color:W, fontWeight:700, marginTop:2 }}>{profName}</div>
         </div>
-        <T onClick={() => toast("No new notifications")} style={{ ...gl("rgba(255,255,255,0.07)", 14, { boxShadow:"none", padding:0 }), width:44, height:44, display:"flex", alignItems:"center", justifyContent:"center", color:S }}>
-          <Bell size={20} />
-        </T>
+        <T onClick={() => { setPhase("chat"); setScreen("profile"); }} aria-label="Profile" style={{
+          width:44, height:44, borderRadius:"50%", padding:0, overflow:"hidden",
+          background: profPic ? `center/cover url(${profPic})` : "linear-gradient(135deg,#5eead4,#06b6d4)",
+          border:"1px solid rgba(255,255,255,0.18)", display:"flex", alignItems:"center", justifyContent:"center",
+          color:W, fontSize:14, fontWeight:800,
+        }}>{!profPic && profName.split(" ").map(w => w[0]).join("").substring(0,2).toUpperCase()}</T>
       </div>
 
       <div style={{ marginBottom: 24 }}>
@@ -821,7 +888,7 @@ function HazelPayApp() {
           { Icon:Send, label:"Send", clr:AC, bg:"rgba(94,234,212,0.08)", fn: () => { setSendStep(1); setSendRecip(null); setSendMeth(null); openSheet("send"); } },
           { Icon:Download, label:"Receive", clr:GN, bg:"rgba(52,211,153,0.08)", fn: () => openSheet("receive") },
           { Icon:ArrowLeftRight, label:"Swap", clr:BL, bg:"rgba(96,165,250,0.08)", fn: () => openSheet("swap") },
-          { Icon:Users, label:"People", clr:PP, bg:"rgba(192,132,252,0.08)", fn: () => openSub("find-people") },
+          { Icon:QrCode, label:"Pay", clr:PP, bg:"rgba(192,132,252,0.08)", fn: () => { setQrPayStep("scan"); setQrPayAmt(""); openSheet("qr-pay"); } },
         ].map(a => (
           <T key={a.label} onClick={a.fn} style={{ ...gl(a.bg, 16, { boxShadow:"none", padding:0 }), display:"flex", flexDirection:"column", alignItems:"center", gap:6, padding:"14px 6px", color:a.clr, minHeight:74 }}>
             <a.Icon size={20} />
@@ -1226,8 +1293,8 @@ function HazelPayApp() {
         <div style={{ marginTop:14, ...gl(), padding:6 }}>
           {[
             { Icon:SettingsIcon, label:"Settings", desc:"Currency, language, backup, categories", clr:AC, bg:"rgba(94,234,212,0.12)", fn: () => openSub("settings") },
-            { Icon:Shield, label:"Security", desc:"2FA, biometrics, devices", clr:GN, bg:"rgba(52,211,153,0.12)", fn: () => toast("Security") },
-            { Icon:HelpCircle, label:"Help & Support", desc:"FAQ, contact us", clr:PP, bg:"rgba(192,132,252,0.12)", fn: () => toast("Help") },
+            { Icon:Shield, label:"Security", desc:"2FA, biometrics, devices", clr:GN, bg:"rgba(52,211,153,0.12)", fn: () => openSub("security") },
+            { Icon:HelpCircle, label:"Help & Support", desc:"FAQ, contact us", clr:PP, bg:"rgba(192,132,252,0.12)", fn: () => openSub("help") },
           ].map((row, i, arr) => (
             <T key={row.label} onClick={row.fn} active="rgba(255,255,255,0.05)" style={{ width:"100%", display:"flex", alignItems:"center", gap:12, padding:"12px 14px", background:"none", border:"none", borderBottom: i < arr.length-1 ? "1px solid rgba(255,255,255,0.05)" : "none", textAlign:"left" }}>
               <div style={{ width:36, height:36, borderRadius:11, background:row.bg, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
@@ -1446,6 +1513,8 @@ function HazelPayApp() {
           { Icon:Briefcase, label:"Account Settings", val:`${accounts.length} account${accounts.length===1?"":"s"} linked`, clr:GN, bg:"rgba(52,211,153,0.12)", fn: () => openSub("account-settings") },
           { Icon:TrendingUp, label:"Income Categories", val:`${incomeCats.length} categories`, clr:"#fbbf24", bg:"rgba(251,191,36,0.12)", fn: () => openSub("income-cats") },
           { Icon:ShoppingBag, label:"Expense Categories", val:`${expenseCats.length} categories`, clr:"#f87171", bg:"rgba(248,113,113,0.12)", fn: () => openSub("expense-cats") },
+          { Icon:Bell, label:"Notifications", val:notif.pushAll ? "Push enabled" : "Push muted", clr:"#fbbf24", bg:"rgba(251,191,36,0.12)", fn: () => openSub("notifications") },
+          { Icon:Palette, label:"Appearance", val:`${themeObj.name} · ${themeObj.light ? "Light" : "Dark"}`, clr:PP, bg:"rgba(192,132,252,0.12)", fn: () => openSub("appearance") },
         ].map(row => (
           <T key={row.label} onClick={row.fn} active="rgba(255,255,255,0.04)" style={{
             width:"100%", ...gl(), padding:14, display:"flex", alignItems:"center", gap:12, marginBottom:10, textAlign:"left",
@@ -2005,6 +2074,8 @@ function HazelPayApp() {
         </T>
       </div>
 
+      <h3 style={{ fontSize:14, color:W, fontWeight:700, margin:"4px 0 12px" }}>Recent Activities</h3>
+
       {expenseList.length === 0 ? (
         <div style={{ ...gl(), padding:30, textAlign:"center", color:S, fontSize:13 }}>
           No expenses yet. Tap “New” to add your first.
@@ -2014,23 +2085,24 @@ function HazelPayApp() {
           const meta = getCatMeta(a.cat);
           const Icon = meta.icon;
           return (
-            <div key={a.id} style={{ ...gl(), padding:14, display:"flex", alignItems:"center", gap:12, marginBottom:10 }}>
-              <div style={{ width:42, height:42, borderRadius:12, background:meta.ibg, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
-                <Icon size={20} color={meta.ic}/>
+            <div key={a.id} style={{ ...gl(), padding:12, display:"flex", alignItems:"center", gap:11, marginBottom:9 }}>
+              <div style={{ width:38, height:38, borderRadius:11, background:meta.ibg, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
+                <Icon size={18} color={meta.ic}/>
               </div>
               <div style={{ flex:1, minWidth:0 }}>
-                <div style={{ color:W, fontSize:14, fontWeight:600, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{a.name}</div>
-                <div style={{ color:S, fontSize:11, marginTop:2 }}>{a.cat} · {a.date}</div>
+                <div style={{ color:W, fontSize:13, fontWeight:600, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{a.name}</div>
+                <div style={{ color:S, fontSize:10.5, marginTop:1 }}>{a.cat} · {a.date}</div>
+                {a.note && <div style={{ color:S2, fontSize:10, marginTop:2, fontStyle:"italic", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>“{a.note}”</div>}
               </div>
               {a.receipt && (
                 <T onClick={() => setViewReceipt(a.receipt!)} style={{
                   ...gl("rgba(96,165,250,0.1)", 10, { boxShadow:"none", border:"1px solid rgba(96,165,250,0.25)", padding:0 }),
-                  width:34, height:34, display:"flex", alignItems:"center", justifyContent:"center", color:BL,
+                  width:30, height:30, display:"flex", alignItems:"center", justifyContent:"center", color:BL,
                 }}>
-                  <FileText size={15}/>
+                  <FileText size={13}/>
                 </T>
               )}
-              <div style={{ color:"#f87171", fontSize:14, fontWeight:700, whiteSpace:"nowrap" }}>
+              <div style={{ color:"#f87171", fontSize:13, fontWeight:700, whiteSpace:"nowrap" }}>
                 -{curSym}{a.amt.toFixed(2)}
               </div>
             </div>
@@ -2039,6 +2111,7 @@ function HazelPayApp() {
       )}
     </div>
   );
+
 
   /* ─── ADD EXPENSE SHEET ─── */
   const AddExpenseSheet = sheet === "add-expense" && (
@@ -2296,13 +2369,400 @@ function HazelPayApp() {
     </>
   );
 
+  /* ─── Notifications ─── */
+  const NotificationsScreen = (
+    <div style={{ position:"absolute", inset:0, display:"flex", flexDirection:"column", background:themeObj.bg, animation:"afi .25s ease-out", zIndex:16 }}>
+      <div className="safe-top" style={{ display:"flex", alignItems:"center", gap:8, padding:"14px 14px" }}>
+        <T onClick={() => openSub("settings")} style={{ width:44, height:44, display:"flex", alignItems:"center", justifyContent:"center", background:"none", border:"none", color:W, borderRadius:14 }}>
+          <ChevronLeft size={22}/>
+        </T>
+        <h3 style={{ flex:1, fontSize:17, color:W, fontWeight:700 }}>Notifications</h3>
+      </div>
+      <div style={{ flex:1, overflowY:"auto", padding:"6px 20px 150px" }}>
+        {([
+          { k:"pushAll", lbl:"Push notifications", desc:"Master toggle for all alerts" },
+          { k:"payments", lbl:"Payments & transfers", desc:"Money sent, received, declined" },
+          { k:"requests", lbl:"Payment requests", desc:"Incoming requests from contacts" },
+          { k:"chat", lbl:"Chat messages", desc:"Direct messages and reactions" },
+          { k:"budget", lbl:"Budget alerts", desc:"When you approach or exceed a budget" },
+          { k:"security", lbl:"Security alerts", desc:"Sign-ins, device changes, 2FA" },
+          { k:"marketing", lbl:"News & offers", desc:"Product updates and promotions" },
+          { k:"sound", lbl:"Sound", desc:"Play a tone for notifications" },
+          { k:"vibrate", lbl:"Vibration", desc:"Vibrate for notifications" },
+        ] as const).map(row => (
+          <div key={row.k} style={{ ...gl(), padding:"14px 16px", display:"flex", alignItems:"center", gap:12, marginBottom:10 }}>
+            <div style={{ flex:1 }}>
+              <div style={{ fontSize:13, color:W, fontWeight:600 }}>{row.lbl}</div>
+              <div style={{ fontSize:11, color:S, marginTop:2 }}>{row.desc}</div>
+            </div>
+            <T onClick={() => setNotif(p => ({ ...p, [row.k]: !p[row.k] }))} style={{
+              width:46, height:26, borderRadius:13,
+              background: notif[row.k] ? AC : "rgba(255,255,255,0.15)",
+              border:"none", position:"relative", padding:0, transition:"background .2s",
+            }}>
+              <div style={{ position:"absolute", top:3, left: notif[row.k] ? 23 : 3, width:20, height:20, borderRadius:"50%", background:"#fff", transition:"left .2s", boxShadow:"0 1px 4px rgba(0,0,0,0.3)" }}/>
+            </T>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  /* ─── Appearance ─── */
+  const AppearanceScreen = (
+    <div style={{ position:"absolute", inset:0, display:"flex", flexDirection:"column", background:themeObj.bg, animation:"afi .25s ease-out", zIndex:16 }}>
+      <div className="safe-top" style={{ display:"flex", alignItems:"center", gap:8, padding:"14px 14px" }}>
+        <T onClick={() => openSub("settings")} style={{ width:44, height:44, display:"flex", alignItems:"center", justifyContent:"center", background:"none", border:"none", color:W, borderRadius:14 }}>
+          <ChevronLeft size={22}/>
+        </T>
+        <h3 style={{ flex:1, fontSize:17, color:W, fontWeight:700 }}>Appearance</h3>
+      </div>
+      <div style={{ flex:1, overflowY:"auto", padding:"6px 20px 150px" }}>
+        <div style={{ fontSize:11, color:S, fontWeight:700, textTransform:"uppercase", letterSpacing:1, margin:"4px 4px 10px" }}>Mode</div>
+        <div style={{ display:"flex", gap:10, marginBottom:20 }}>
+          {[
+            { id:"hazel", Icon:Moon, lbl:"Dark mode", desc:"HazelPay signature" },
+            { id:"warm-grad", Icon:Sun, lbl:"Light mode", desc:"White background" },
+          ].map(m => {
+            const on = themeId === m.id;
+            return (
+              <T key={m.id} onClick={() => setThemeId(m.id)} style={{
+                flex:1, ...gl(on ? "rgba(94,234,212,0.16)" : "rgba(255,255,255,0.05)", 16, { border: on ? "1px solid rgba(94,234,212,0.35)" : "1px solid rgba(255,255,255,0.08)" }),
+                padding:"16px 12px", display:"flex", flexDirection:"column", alignItems:"center", gap:8, color: on ? AC : W,
+              }}>
+                <m.Icon size={22}/>
+                <div style={{ fontSize:13, fontWeight:700 }}>{m.lbl}</div>
+                <div style={{ fontSize:10, color:S }}>{m.desc}</div>
+              </T>
+            );
+          })}
+        </div>
+
+        <div style={{ fontSize:11, color:S, fontWeight:700, textTransform:"uppercase", letterSpacing:1, margin:"4px 4px 10px" }}>App theme</div>
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(2,1fr)", gap:10 }}>
+          {APP_THEMES.map(t => {
+            const on = themeId === t.id;
+            return (
+              <T key={t.id} onClick={() => { setThemeId(t.id); toast(`${t.name} applied`); }} style={{
+                ...gl(on ? "rgba(94,234,212,0.12)" : "rgba(255,255,255,0.04)", 14, { border: on ? "1px solid rgba(94,234,212,0.4)" : "1px solid rgba(255,255,255,0.08)", padding:0 }),
+                display:"flex", flexDirection:"column", alignItems:"stretch", gap:0, padding:0, color:W, textAlign:"left",
+              }}>
+                <div style={{ height:74, background:t.bg, borderTopLeftRadius:14, borderTopRightRadius:14, position:"relative", display:"flex", alignItems:"flex-end", padding:8 }}>
+                  <div style={{ width:22, height:22, borderRadius:"50%", background:t.accent, border:"2px solid rgba(255,255,255,0.4)" }}/>
+                  {on && (
+                    <div style={{ position:"absolute", top:6, right:6, width:22, height:22, borderRadius:"50%", background:AC, color:"#001535", display:"flex", alignItems:"center", justifyContent:"center" }}>
+                      <Check size={13} strokeWidth={3}/>
+                    </div>
+                  )}
+                </div>
+                <div style={{ padding:"10px 12px 12px" }}>
+                  <div style={{ fontSize:12, color:W, fontWeight:700 }}>{t.name}</div>
+                  <div style={{ fontSize:10, color:S, marginTop:3, lineHeight:1.35 }}>{t.desc}</div>
+                </div>
+              </T>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+
+  /* ─── Security ─── */
+  const SecurityScreen = (
+    <div style={{ position:"absolute", inset:0, display:"flex", flexDirection:"column", background:themeObj.bg, animation:"afi .25s ease-out", zIndex:16 }}>
+      <div className="safe-top" style={{ display:"flex", alignItems:"center", gap:8, padding:"14px 14px" }}>
+        <T onClick={closeSub} style={{ width:44, height:44, display:"flex", alignItems:"center", justifyContent:"center", background:"none", border:"none", color:W, borderRadius:14 }}>
+          <ChevronLeft size={22}/>
+        </T>
+        <h3 style={{ flex:1, fontSize:17, color:W, fontWeight:700 }}>Security</h3>
+      </div>
+      <div style={{ flex:1, overflowY:"auto", padding:"6px 20px 150px" }}>
+        <div style={{ fontSize:11, color:S, fontWeight:700, textTransform:"uppercase", letterSpacing:1, margin:"4px 4px 10px" }}>Authentication</div>
+        {[
+          { Icon:Shield, lbl:"Two-factor authentication", desc:"Require a 6-digit code on sign in", on:twoFA, set: () => setTwoFA(v => !v), clr:GN },
+          { Icon:Fingerprint, lbl:"Biometric unlock", desc:"Face ID / Touch ID for the app", on:biometrics, set: () => setBiometrics(v => !v), clr:AC },
+        ].map(row => (
+          <div key={row.lbl} style={{ ...gl(), padding:14, display:"flex", alignItems:"center", gap:12, marginBottom:10 }}>
+            <div style={{ width:38, height:38, borderRadius:11, background:"rgba(255,255,255,0.06)", display:"flex", alignItems:"center", justifyContent:"center" }}>
+              <row.Icon size={18} color={row.clr}/>
+            </div>
+            <div style={{ flex:1 }}>
+              <div style={{ fontSize:13, color:W, fontWeight:600 }}>{row.lbl}</div>
+              <div style={{ fontSize:11, color:S, marginTop:2 }}>{row.desc}</div>
+            </div>
+            <T onClick={row.set} style={{
+              width:46, height:26, borderRadius:13,
+              background: row.on ? AC : "rgba(255,255,255,0.15)", border:"none", position:"relative", padding:0,
+            }}>
+              <div style={{ position:"absolute", top:3, left: row.on ? 23 : 3, width:20, height:20, borderRadius:"50%", background:"#fff", transition:"left .2s", boxShadow:"0 1px 4px rgba(0,0,0,0.3)" }}/>
+            </T>
+          </div>
+        ))}
+
+        <T onClick={() => { setPinMode("setup-1"); setPinInput(""); setPinConfirm(""); openSheet("pin"); }} style={{
+          width:"100%", ...gl(), padding:14, display:"flex", alignItems:"center", gap:12, marginBottom:10, textAlign:"left",
+        }}>
+          <div style={{ width:38, height:38, borderRadius:11, background:"rgba(255,255,255,0.06)", display:"flex", alignItems:"center", justifyContent:"center" }}>
+            <KeyRound size={18} color={"#fbbf24"}/>
+          </div>
+          <div style={{ flex:1 }}>
+            <div style={{ fontSize:13, color:W, fontWeight:600 }}>Wallet PIN</div>
+            <div style={{ fontSize:11, color:S, marginTop:2 }}>{walletPin ? "Change your 4-digit wallet PIN" : "Set up a 4-digit wallet PIN"}</div>
+          </div>
+          <ChevronRight size={16} color={S2}/>
+        </T>
+
+        <div style={{ fontSize:11, color:S, fontWeight:700, textTransform:"uppercase", letterSpacing:1, margin:"18px 4px 10px" }}>Devices</div>
+        {devices.map(d => (
+          <div key={d.id} style={{ ...gl(), padding:14, display:"flex", alignItems:"center", gap:12, marginBottom:10 }}>
+            <div style={{ width:38, height:38, borderRadius:11, background:"rgba(96,165,250,0.12)", display:"flex", alignItems:"center", justifyContent:"center" }}>
+              <Smartphone size={18} color={BL}/>
+            </div>
+            <div style={{ flex:1, minWidth:0 }}>
+              <div style={{ fontSize:13, color:W, fontWeight:600, display:"flex", alignItems:"center", gap:6 }}>
+                {d.name}
+                {d.current && <span style={{ fontSize:9, color:GN, background:"rgba(52,211,153,0.15)", padding:"2px 6px", borderRadius:6, fontWeight:700 }}>THIS DEVICE</span>}
+              </div>
+              <div style={{ fontSize:11, color:S, marginTop:2 }}>{d.loc} · {d.last}</div>
+            </div>
+            {!d.current && (
+              <T onClick={() => toast(`${d.name} signed out`)} style={{ background:"none", border:"none", color:"#f87171", fontSize:11, fontWeight:700, padding:"6px 10px" }}>
+                Revoke
+              </T>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  /* ─── Help & Support ─── */
+  const HelpSupportScreen = (
+    <div style={{ position:"absolute", inset:0, display:"flex", flexDirection:"column", background:themeObj.bg, animation:"afi .25s ease-out", zIndex:16 }}>
+      <div className="safe-top" style={{ display:"flex", alignItems:"center", gap:8, padding:"14px 14px" }}>
+        <T onClick={closeSub} style={{ width:44, height:44, display:"flex", alignItems:"center", justifyContent:"center", background:"none", border:"none", color:W, borderRadius:14 }}>
+          <ChevronLeft size={22}/>
+        </T>
+        <h3 style={{ flex:1, fontSize:17, color:W, fontWeight:700 }}>Help & Support</h3>
+      </div>
+      <div style={{ flex:1, overflowY:"auto", padding:"6px 20px 150px" }}>
+        <div style={{ fontSize:11, color:S, fontWeight:700, textTransform:"uppercase", letterSpacing:1, margin:"4px 4px 10px" }}>Wallet FAQs</div>
+        {[
+          { q:"How do I send money?", a:"From the wallet page tap Send, pick a contact, choose a method, enter an amount, and confirm." },
+          { q:"What is the Pay block for?", a:"Pay opens your camera to scan a merchant QR code so you can pay them instantly." },
+          { q:"How does the budget work?", a:"Set a monthly amount under Budget. Expenses are deducted automatically per category." },
+          { q:"How do I export my expenses?", a:"Open Settings → Backup → choose CSV, XLSX or PDF to download your history." },
+          { q:"How are crypto addresses generated?", a:"Each asset has a unique address. Tap Receive on the Assets page to view and share it." },
+        ].map(f => (
+          <details key={f.q} style={{ ...gl(), padding:"12px 14px", marginBottom:8 }}>
+            <summary style={{ fontSize:13, color:W, fontWeight:600, cursor:"pointer", listStyle:"none" }}>{f.q}</summary>
+            <div style={{ fontSize:12, color:S, marginTop:8, lineHeight:1.5 }}>{f.a}</div>
+          </details>
+        ))}
+
+        <div style={{ fontSize:11, color:S, fontWeight:700, textTransform:"uppercase", letterSpacing:1, margin:"18px 4px 10px" }}>Chat FAQs</div>
+        {[
+          { q:"How do I find people?", a:"Switch to the Chat phase and tap Find. Search by name, username, email or phone." },
+          { q:"Can I send money from a chat?", a:"Yes — open a conversation, tap the money icon and pick an amount and payment method." },
+          { q:"Are my chats private?", a:"All HazelPay messages are end-to-end encrypted between sender and recipient." },
+          { q:"How do I block someone?", a:"Open the chat, tap the menu, and choose Block contact. You can unblock later from Profile." },
+        ].map(f => (
+          <details key={f.q} style={{ ...gl(), padding:"12px 14px", marginBottom:8 }}>
+            <summary style={{ fontSize:13, color:W, fontWeight:600, cursor:"pointer", listStyle:"none" }}>{f.q}</summary>
+            <div style={{ fontSize:12, color:S, marginTop:8, lineHeight:1.5 }}>{f.a}</div>
+          </details>
+        ))}
+
+        <div style={{ fontSize:11, color:S, fontWeight:700, textTransform:"uppercase", letterSpacing:1, margin:"18px 4px 10px" }}>Contact us</div>
+        <div style={{ ...gl(), padding:16, marginBottom:10 }}>
+          <div style={{ fontSize:13, color:W, fontWeight:700, marginBottom:10 }}>We usually reply within a few hours.</div>
+          <T onClick={() => { window.location.href = "mailto:support@hazelpay.app"; }} style={{
+            width:"100%", display:"flex", alignItems:"center", gap:10, padding:"12px 14px",
+            background:"rgba(94,234,212,0.12)", border:"1px solid rgba(94,234,212,0.3)", borderRadius:12, color:AC, fontSize:13, fontWeight:700, marginBottom:8,
+          }}>
+            <Mail size={16}/> support@hazelpay.app
+          </T>
+          <T onClick={() => { window.location.href = "tel:+27115550199"; }} style={{
+            width:"100%", display:"flex", alignItems:"center", gap:10, padding:"12px 14px",
+            background:"rgba(96,165,250,0.1)", border:"1px solid rgba(96,165,250,0.25)", borderRadius:12, color:BL, fontSize:13, fontWeight:700,
+          }}>
+            <Phone size={16}/> +27 11 555 0199
+          </T>
+        </div>
+      </div>
+    </div>
+  );
+
+  /* ─── QR Pay Sheet ─── */
+  const QrPaySheet = sheet === "qr-pay" && (
+    <>
+      <Backdrop onClick={closeSheet}/>
+      <SheetWrap>
+        <div style={{ padding:"6px 20px 30px" }}>
+          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:18 }}>
+            <h3 style={{ color:W, fontSize:18, fontWeight:700, margin:0 }}>Pay with QR</h3>
+            <T onClick={closeSheet} style={{ ...gl("rgba(255,255,255,0.07)","50%",{boxShadow:"none",padding:0}), width:34, height:34, display:"flex", alignItems:"center", justifyContent:"center", color:S }}>
+              <X size={16}/>
+            </T>
+          </div>
+
+          {qrPayStep === "scan" ? (
+            <>
+              <div style={{
+                position:"relative", aspectRatio:"1/1", borderRadius:20, overflow:"hidden",
+                background:"radial-gradient(ellipse at center, rgba(94,234,212,0.08), rgba(0,0,0,0.6))",
+                border:"1px solid rgba(255,255,255,0.1)", marginBottom:14,
+                display:"flex", alignItems:"center", justifyContent:"center",
+              }}>
+                <ScanLine size={72} color={AC} style={{ opacity:0.4 }}/>
+                {/* corner brackets */}
+                {[
+                  { top:14, left:14, bt:"none", br:"none" },
+                  { top:14, right:14, bt:"none", bl:"none" },
+                  { bottom:14, left:14, bb:"none", br:"none" },
+                  { bottom:14, right:14, bb:"none", bl:"none" },
+                ].map((p, i) => (
+                  <div key={i} style={{ position:"absolute", width:36, height:36, border:`3px solid ${AC}`, borderRadius:6, ...p as CSSProperties }}/>
+                ))}
+                <div style={{ position:"absolute", bottom:18, left:0, right:0, textAlign:"center", color:S, fontSize:11 }}>Align the merchant QR within the frame</div>
+              </div>
+              <div style={{ display:"flex", gap:10 }}>
+                <T onClick={() => { setQrPayStep("amount"); }} style={{
+                  flex:1, background:"linear-gradient(135deg,#5eead4,#06b6d4)", color:"#001535", border:"none", padding:"14px",
+                  borderRadius:14, fontSize:13, fontWeight:800, display:"flex", alignItems:"center", justifyContent:"center", gap:8, minHeight:52,
+                }}>
+                  <ScanLine size={16}/> Simulate Scan
+                </T>
+                <label style={{
+                  flex:1, ...gl("rgba(255,255,255,0.06)", 14), padding:"14px",
+                  display:"flex", alignItems:"center", justifyContent:"center", gap:8, color:W, fontSize:13, fontWeight:700, cursor:"pointer",
+                }}>
+                  <Camera size={16}/> Upload QR
+                  <input type="file" accept="image/*" style={{ display:"none" }} onChange={() => setQrPayStep("amount")}/>
+                </label>
+              </div>
+            </>
+          ) : (
+            <>
+              <div style={{ ...gl(), padding:14, display:"flex", alignItems:"center", gap:12, marginBottom:14 }}>
+                <div style={{ width:42, height:42, borderRadius:12, background:"rgba(94,234,212,0.15)", display:"flex", alignItems:"center", justifyContent:"center" }}>
+                  <ShoppingBag size={18} color={AC}/>
+                </div>
+                <div style={{ flex:1 }}>
+                  <div style={{ fontSize:13, color:W, fontWeight:700 }}>Pick n Pay</div>
+                  <div style={{ fontSize:11, color:S, marginTop:2 }}>Cape Town · Merchant ID 88412</div>
+                </div>
+                <CheckCircle size={20} color={GN}/>
+              </div>
+              <label style={{ display:"block", fontSize:11, color:S, fontWeight:600, marginBottom:6 }}>AMOUNT</label>
+              <input value={qrPayAmt} onChange={e => setQrPayAmt(e.target.value)} placeholder="0.00" inputMode="decimal" style={{
+                width:"100%", boxSizing:"border-box", padding:"14px 16px", ...gl(), color:W, fontSize:18, fontWeight:700, outline:"none", marginBottom:14,
+              }}/>
+              <T onClick={() => {
+                const a = parseFloat(qrPayAmt);
+                if (!a || a <= 0) return toast("Enter a valid amount");
+                closeSheet();
+                toast(`${curSym}${a.toFixed(2)} paid to Pick n Pay`);
+              }} style={{
+                width:"100%", padding:"15px", background:"linear-gradient(135deg,#5eead4,#06b6d4)", color:"#001535", border:"none", borderRadius:16, fontSize:15, fontWeight:800, minHeight:54,
+              }}>
+                Pay {curSym}{qrPayAmt || "0.00"}
+              </T>
+            </>
+          )}
+        </div>
+      </SheetWrap>
+    </>
+  );
+
+  /* ─── PIN Sheet ─── */
+  const pinTitle = pinMode === "verify" ? "Enter wallet PIN" : pinMode === "setup-1" ? "Create wallet PIN" : "Confirm wallet PIN";
+  const pinSubtitle = pinMode === "verify" ? "Required to access the Wallet" : pinMode === "setup-1" ? "Choose a 4-digit PIN" : "Re-enter your new PIN";
+  const pinValue = pinMode === "setup-2" ? pinConfirm : pinInput;
+  const setPinValue = (s: string) => pinMode === "setup-2" ? setPinConfirm(s) : setPinInput(s);
+  const submitPin = () => {
+    if (pinValue.length !== 4) return toast("Enter 4 digits");
+    if (pinMode === "verify") {
+      if (pinValue === walletPin) {
+        setPinUnlocked(true); closeSheet(); enterWallet(); setPinInput("");
+      } else { toast("Wrong PIN"); setPinInput(""); }
+    } else if (pinMode === "setup-1") {
+      setPinMode("setup-2"); setPinConfirm("");
+    } else {
+      if (pinConfirm === pinInput) {
+        setWalletPin(pinInput); setPinUnlocked(true);
+        closeSheet(); toast("Wallet PIN set"); enterWallet();
+        setPinInput(""); setPinConfirm("");
+      } else { toast("PINs don't match"); setPinMode("setup-1"); setPinInput(""); setPinConfirm(""); }
+    }
+  };
+  const PinSheet = sheet === "pin" && (
+    <>
+      <Backdrop onClick={() => { if (pinMode === "verify") closeSheet(); else { closeSheet(); setPinInput(""); setPinConfirm(""); } }}/>
+      <SheetWrap>
+        <div style={{ padding:"6px 20px 30px" }}>
+          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:6 }}>
+            <h3 style={{ color:W, fontSize:18, fontWeight:700, margin:0 }}>{pinTitle}</h3>
+            <T onClick={closeSheet} style={{ ...gl("rgba(255,255,255,0.07)","50%",{boxShadow:"none",padding:0}), width:34, height:34, display:"flex", alignItems:"center", justifyContent:"center", color:S }}>
+              <X size={16}/>
+            </T>
+          </div>
+          <div style={{ fontSize:12, color:S, marginBottom:18 }}>{pinSubtitle}</div>
+
+          <div style={{ display:"flex", justifyContent:"center", gap:14, marginBottom:22 }}>
+            {[0,1,2,3].map(i => (
+              <div key={i} style={{
+                width:52, height:60, borderRadius:14, ...gl("rgba(255,255,255,0.06)", 14, { boxShadow:"none", padding:0 }),
+                border: pinValue.length === i ? "1.5px solid " + AC : "1px solid rgba(255,255,255,0.12)",
+                display:"flex", alignItems:"center", justifyContent:"center",
+                fontSize:24, fontWeight:800, color:W,
+              }}>
+                {pinValue[i] ? "•" : ""}
+              </div>
+            ))}
+          </div>
+
+          <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:10, marginBottom:14 }}>
+            {[1,2,3,4,5,6,7,8,9].map(n => (
+              <T key={n} onClick={() => { if (pinValue.length < 4) setPinValue(pinValue + n); }} style={{
+                ...gl("rgba(255,255,255,0.05)", 16, { boxShadow:"none", padding:0 }),
+                minHeight:54, fontSize:22, fontWeight:700, color:W,
+              }}>{n}</T>
+            ))}
+            <T onClick={() => setPinValue("")} style={{
+              ...gl("rgba(255,255,255,0.03)", 16, { boxShadow:"none", padding:0 }),
+              minHeight:54, fontSize:12, fontWeight:700, color:S,
+            }}>Clear</T>
+            <T onClick={() => { if (pinValue.length < 4) setPinValue(pinValue + "0"); }} style={{
+              ...gl("rgba(255,255,255,0.05)", 16, { boxShadow:"none", padding:0 }),
+              minHeight:54, fontSize:22, fontWeight:700, color:W,
+            }}>0</T>
+            <T onClick={() => setPinValue(pinValue.slice(0,-1))} style={{
+              ...gl("rgba(255,255,255,0.03)", 16, { boxShadow:"none", padding:0 }),
+              minHeight:54, color:S, display:"flex", alignItems:"center", justifyContent:"center",
+            }}><ChevronLeft size={20}/></T>
+          </div>
+
+          <T onClick={submitPin} style={{
+            width:"100%", padding:"15px", background:"linear-gradient(135deg,#5eead4,#06b6d4)", color:"#001535",
+            border:"none", borderRadius:16, fontSize:15, fontWeight:800, minHeight:54,
+            opacity: pinValue.length === 4 ? 1 : 0.5,
+          }}>
+            {pinMode === "verify" ? "Unlock Wallet" : pinMode === "setup-1" ? "Continue" : "Confirm PIN"}
+          </T>
+        </div>
+      </SheetWrap>
+    </>
+  );
+
 
   /* ─── FLOATING GLASS NAV ─── */
   type NavItem = { id:string; Icon:LucideIcon; label:string; fn:() => void; on:boolean };
   const walletMenu: NavItem[] = [
     { id:"analytics", Icon:BarChart3, label:"Budget", fn:() => { closeSub(); setPhase("wallet"); setScreen("analytics"); }, on: screen === "analytics" },
     { id:"expenses", Icon:FileText, label:"Expenses", fn:() => { closeSub(); setPhase("wallet"); setScreen("expenses"); }, on: screen === "expenses" },
-    { id:"settings", Icon:SettingsIcon, label:"Settings", fn:() => openSub("settings"), on: subScreen === "settings" || subScreen === "backup" || subScreen === "account-settings" || subScreen === "income-cats" || subScreen === "expense-cats" },
+    { id:"assets", Icon:WalletIcon, label:"Assets", fn:() => { closeSub(); setPhase("wallet"); setScreen("wallet"); }, on: screen === "wallet" },
+    { id:"settings", Icon:SettingsIcon, label:"Settings", fn:() => openSub("settings"), on: subScreen === "settings" || subScreen === "backup" || subScreen === "account-settings" || subScreen === "income-cats" || subScreen === "expense-cats" || subScreen === "notifications" || subScreen === "appearance" },
   ];
   const chatMenu: NavItem[] = [
     { id:"find", Icon:Users, label:"Find", fn:() => openSub("find-people"), on: subScreen === "find-people" },
@@ -2311,10 +2771,18 @@ function HazelPayApp() {
   const menu = phase === "wallet" ? walletMenu : chatMenu;
   const ToggleIcon = phase === "wallet" ? MessageCircle : WalletIcon;
   const toggleLabel = phase === "wallet" ? "Chat" : "Wallet";
+  const enterWallet = () => {
+    closeSub();
+    setPhase("wallet"); setScreen("home");
+  };
   const switchPhase = () => {
     closeSub();
-    if (phase === "wallet") { setPhase("chat"); setScreen("chat"); }
-    else { setPhase("wallet"); setScreen("home"); }
+    if (phase === "wallet") { setPhase("chat"); setScreen("chat"); setPinUnlocked(false); }
+    else {
+      if (!walletPin) { setPinMode("setup-1"); setPinInput(""); setPinConfirm(""); openSheet("pin"); }
+      else if (!pinUnlocked) { setPinMode("verify"); setPinInput(""); openSheet("pin"); }
+      else enterWallet();
+    }
   };
 
   const glassPill: CSSProperties = {
@@ -2391,11 +2859,11 @@ function HazelPayApp() {
         .safe-top { padding-top: env(safe-area-inset-top, 0px); }
         .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
       `}</style>
-      <div className="hp-shell" style={{ minHeight:"100vh", width:"100%", display:"flex", justifyContent:"center", background:"#001535" }}>
+      <div className="hp-shell" style={{ minHeight:"100vh", width:"100%", display:"flex", justifyContent:"center", background: themeObj.light ? "#f3f4f6" : "#001535" }}>
         <div style={{
           height:"100vh", display:"flex", flexDirection:"column",
           width:"100%", maxWidth:430, margin:"0 auto", position:"relative",
-          background:"linear-gradient(160deg,#001535 0%,#001e50 18%,#002860 38%,#0a3650 58%,#0d4248 78%,#0a3838 100%)",
+          background: themeObj.bg,
           fontFamily:"Montserrat, sans-serif", overflow:"hidden",
         }}>
           <div style={{ position:"absolute", top:-80, right:-80, width:240, height:240, background:"radial-gradient(circle,rgba(94,234,212,0.06) 0%,transparent 70%)", borderRadius:"50%", pointerEvents:"none", animation:"hp-float1 8s ease-in-out infinite" }}/>
@@ -2411,6 +2879,10 @@ function HazelPayApp() {
           {subScreen === "account-settings" && AccountSettingsScreen}
           {subScreen === "income-cats" && renderCatEditor("Income Categories", incomeCats, setIncomeCats, newIncomeCat, setNewIncomeCat, 16)}
           {subScreen === "expense-cats" && renderCatEditor("Expense Categories", expenseCats, setExpenseCats, newExpenseCat, setNewExpenseCat, 16)}
+          {subScreen === "notifications" && NotificationsScreen}
+          {subScreen === "appearance" && AppearanceScreen}
+          {subScreen === "security" && SecurityScreen}
+          {subScreen === "help" && HelpSupportScreen}
 
           {SendSheet}
           {AddCardSheet}
@@ -2422,6 +2894,8 @@ function HazelPayApp() {
           {AddExpenseSheet}
           {SwapSheet}
           {ReceiveSheet}
+          {QrPaySheet}
+          {PinSheet}
 
           {viewReceipt && (
             <>
