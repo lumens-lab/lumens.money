@@ -2072,6 +2072,8 @@ function HazelPayApp() {
         </T>
       </div>
 
+      <h3 style={{ fontSize:14, color:W, fontWeight:700, margin:"4px 0 12px" }}>Recent Activities</h3>
+
       {expenseList.length === 0 ? (
         <div style={{ ...gl(), padding:30, textAlign:"center", color:S, fontSize:13 }}>
           No expenses yet. Tap “New” to add your first.
@@ -2081,23 +2083,24 @@ function HazelPayApp() {
           const meta = getCatMeta(a.cat);
           const Icon = meta.icon;
           return (
-            <div key={a.id} style={{ ...gl(), padding:14, display:"flex", alignItems:"center", gap:12, marginBottom:10 }}>
-              <div style={{ width:42, height:42, borderRadius:12, background:meta.ibg, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
-                <Icon size={20} color={meta.ic}/>
+            <div key={a.id} style={{ ...gl(), padding:12, display:"flex", alignItems:"center", gap:11, marginBottom:9 }}>
+              <div style={{ width:38, height:38, borderRadius:11, background:meta.ibg, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
+                <Icon size={18} color={meta.ic}/>
               </div>
               <div style={{ flex:1, minWidth:0 }}>
-                <div style={{ color:W, fontSize:14, fontWeight:600, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{a.name}</div>
-                <div style={{ color:S, fontSize:11, marginTop:2 }}>{a.cat} · {a.date}</div>
+                <div style={{ color:W, fontSize:13, fontWeight:600, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{a.name}</div>
+                <div style={{ color:S, fontSize:10.5, marginTop:1 }}>{a.cat} · {a.date}</div>
+                {a.note && <div style={{ color:S2, fontSize:10, marginTop:2, fontStyle:"italic", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>“{a.note}”</div>}
               </div>
               {a.receipt && (
                 <T onClick={() => setViewReceipt(a.receipt!)} style={{
                   ...gl("rgba(96,165,250,0.1)", 10, { boxShadow:"none", border:"1px solid rgba(96,165,250,0.25)", padding:0 }),
-                  width:34, height:34, display:"flex", alignItems:"center", justifyContent:"center", color:BL,
+                  width:30, height:30, display:"flex", alignItems:"center", justifyContent:"center", color:BL,
                 }}>
-                  <FileText size={15}/>
+                  <FileText size={13}/>
                 </T>
               )}
-              <div style={{ color:"#f87171", fontSize:14, fontWeight:700, whiteSpace:"nowrap" }}>
+              <div style={{ color:"#f87171", fontSize:13, fontWeight:700, whiteSpace:"nowrap" }}>
                 -{curSym}{a.amt.toFixed(2)}
               </div>
             </div>
@@ -2106,6 +2109,7 @@ function HazelPayApp() {
       )}
     </div>
   );
+
 
   /* ─── ADD EXPENSE SHEET ─── */
   const AddExpenseSheet = sheet === "add-expense" && (
