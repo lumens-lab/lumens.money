@@ -585,7 +585,7 @@ function HazelPayApp() {
   const [chatSearch, setChatSearch] = useState("");
 
   // Nav phase + Expenses form
-  const [phase, setPhase] = useState<Phase>("wallet");
+  const [phase, setPhase] = useState<Phase>("chat");
   const [expCat, setExpCat] = useState<string>("Groceries");
   const [expName, setExpName] = useState("");
   const [expAmt, setExpAmt] = useState("");
