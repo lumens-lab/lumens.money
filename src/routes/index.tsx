@@ -2366,7 +2366,8 @@ function HazelPayApp() {
   const walletMenu: NavItem[] = [
     { id:"analytics", Icon:BarChart3, label:"Budget", fn:() => { closeSub(); setPhase("wallet"); setScreen("analytics"); }, on: screen === "analytics" },
     { id:"expenses", Icon:FileText, label:"Expenses", fn:() => { closeSub(); setPhase("wallet"); setScreen("expenses"); }, on: screen === "expenses" },
-    { id:"settings", Icon:SettingsIcon, label:"Settings", fn:() => openSub("settings"), on: subScreen === "settings" || subScreen === "backup" || subScreen === "account-settings" || subScreen === "income-cats" || subScreen === "expense-cats" },
+    { id:"assets", Icon:WalletIcon, label:"Assets", fn:() => { closeSub(); setPhase("wallet"); setScreen("wallet"); }, on: screen === "wallet" },
+    { id:"settings", Icon:SettingsIcon, label:"Settings", fn:() => openSub("settings"), on: subScreen === "settings" || subScreen === "backup" || subScreen === "account-settings" || subScreen === "income-cats" || subScreen === "expense-cats" || subScreen === "notifications" || subScreen === "appearance" },
   ];
   const chatMenu: NavItem[] = [
     { id:"find", Icon:Users, label:"Find", fn:() => openSub("find-people"), on: subScreen === "find-people" },
@@ -2375,10 +2376,18 @@ function HazelPayApp() {
   const menu = phase === "wallet" ? walletMenu : chatMenu;
   const ToggleIcon = phase === "wallet" ? MessageCircle : WalletIcon;
   const toggleLabel = phase === "wallet" ? "Chat" : "Wallet";
+  const enterWallet = () => {
+    closeSub();
+    setPhase("wallet"); setScreen("home");
+  };
   const switchPhase = () => {
     closeSub();
-    if (phase === "wallet") { setPhase("chat"); setScreen("chat"); }
-    else { setPhase("wallet"); setScreen("home"); }
+    if (phase === "wallet") { setPhase("chat"); setScreen("chat"); setPinUnlocked(false); }
+    else {
+      if (!walletPin) { setPinMode("setup-1"); setPinInput(""); setPinConfirm(""); openSheet("pin"); }
+      else if (!pinUnlocked) { setPinMode("verify"); setPinInput(""); openSheet("pin"); }
+      else enterWallet();
+    }
   };
 
   const glassPill: CSSProperties = {
