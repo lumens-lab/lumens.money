@@ -475,7 +475,7 @@ type Sheet =
 type Phase = "chat" | "wallet";
 
 function HazelPayApp() {
-  const [screen, setScreen] = useState<Screen>("home");
+  const [screen, setScreen] = useState<Screen>("chat");
   const [subScreen, setSubScreen] = useState<SubScreen>(null);
   const [sheet, setSheet] = useState<Sheet>(null);
   const [toastMsg, setToastMsg] = useState("");
