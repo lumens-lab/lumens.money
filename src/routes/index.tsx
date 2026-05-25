@@ -14,6 +14,7 @@ import {
   Globe, Languages, Cloud, FileSpreadsheet, FileText, FileType, Camera,
   Trash2, Eye, EyeOff, Wallet, Briefcase, Heart, Plane, Film, Zap,
   Wifi, Home as HouseIcon, GraduationCap, Stethoscope, Gift, Dumbbell,
+  Palette, Sun, Moon, Fingerprint, Smartphone, KeyRound, Mail, QrCode, ScanLine,
   type LucideIcon,
 } from "lucide-react";
 
