@@ -44,6 +44,37 @@ const CARD_THEMES = [
   { bg: "linear-gradient(135deg,#f59e0b,#ea580c,#dc2626)", label: "Sunset" },
 ];
 
+/* App themes (Appearance) */
+type AppTheme = {
+  id: string; name: string; desc: string; light: boolean;
+  bg: string; accent: string; text: string;
+};
+const APP_THEMES: AppTheme[] = [
+  { id:"hazel",    name:"HazelPay (default)", desc:"Deep ocean teal — signature look", light:false,
+    bg:"linear-gradient(160deg,#001535 0%,#001e50 18%,#002860 38%,#0a3650 58%,#0d4248 78%,#0a3838 100%)",
+    accent:"#5eead4", text:"#fff" },
+  { id:"warm-dark", name:"Warm Dark", desc:"Burnt-orange accent on graphite", light:false,
+    bg:"linear-gradient(160deg,#111111 0%,#1a1a1a 50%,#242424 100%)",
+    accent:"#E87B3A", text:"#fff" },
+  { id:"graphite", name:"Graphite Mono", desc:"Strictly monochrome luxury", light:false,
+    bg:"linear-gradient(160deg,#0D0D0D 0%,#1A1A1A 50%,#222222 100%)",
+    accent:"#ffffff", text:"#fff" },
+  { id:"lavender", name:"Lavender Glass", desc:"Soft purple-to-blue, light mode", light:true,
+    bg:"linear-gradient(180deg,#E4DEFA 0%,#C9D9F7 50%,#B8D0F5 100%)",
+    accent:"#5B7FE8", text:"#1A1A2E" },
+  { id:"neon",     name:"Neon Dark", desc:"Aggressive neon yellow-green", light:false,
+    bg:"linear-gradient(160deg,#0F0F0F 0%,#1A1A1A 50%,#222222 100%)",
+    accent:"#D4F23A", text:"#fff" },
+  { id:"navy",     name:"Deep Navy", desc:"Institutional blue authority", light:false,
+    bg:"linear-gradient(160deg,#0A1628 0%,#132342 50%,#1A2E52 100%)",
+    accent:"#3D6DF8", text:"#fff" },
+  { id:"warm-grad", name:"Warm Gradient", desc:"Coral hero on white body", light:true,
+    bg:"linear-gradient(135deg,#FF6B6B 0%,#F28B3A 50%,#E8630A 100%)",
+    accent:"#E05030", text:"#111827" },
+];
+
+
+
 type PayMethod = { id:string; name:string; sub:string; icon:LucideIcon; color:string; ic:string; cur:string; sym:string };
 const PAY_METHODS: PayMethod[] = [
   { id:"payshap", name:"PayShap", sub:"SA Instant Pay", icon:Building, color:"rgba(52,211,153,0.12)", ic:"#34d399", cur:"ZAR", sym:"R" },
