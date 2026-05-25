@@ -2369,6 +2369,392 @@ function HazelPayApp() {
     </>
   );
 
+  /* ─── Notifications ─── */
+  const NotificationsScreen = (
+    <div style={{ position:"absolute", inset:0, display:"flex", flexDirection:"column", background:themeObj.bg, animation:"afi .25s ease-out", zIndex:16 }}>
+      <div className="safe-top" style={{ display:"flex", alignItems:"center", gap:8, padding:"14px 14px" }}>
+        <T onClick={() => openSub("settings")} style={{ width:44, height:44, display:"flex", alignItems:"center", justifyContent:"center", background:"none", border:"none", color:W, borderRadius:14 }}>
+          <ChevronLeft size={22}/>
+        </T>
+        <h3 style={{ flex:1, fontSize:17, color:W, fontWeight:700 }}>Notifications</h3>
+      </div>
+      <div style={{ flex:1, overflowY:"auto", padding:"6px 20px 150px" }}>
+        {([
+          { k:"pushAll", lbl:"Push notifications", desc:"Master toggle for all alerts" },
+          { k:"payments", lbl:"Payments & transfers", desc:"Money sent, received, declined" },
+          { k:"requests", lbl:"Payment requests", desc:"Incoming requests from contacts" },
+          { k:"chat", lbl:"Chat messages", desc:"Direct messages and reactions" },
+          { k:"budget", lbl:"Budget alerts", desc:"When you approach or exceed a budget" },
+          { k:"security", lbl:"Security alerts", desc:"Sign-ins, device changes, 2FA" },
+          { k:"marketing", lbl:"News & offers", desc:"Product updates and promotions" },
+          { k:"sound", lbl:"Sound", desc:"Play a tone for notifications" },
+          { k:"vibrate", lbl:"Vibration", desc:"Vibrate for notifications" },
+        ] as const).map(row => (
+          <div key={row.k} style={{ ...gl(), padding:"14px 16px", display:"flex", alignItems:"center", gap:12, marginBottom:10 }}>
+            <div style={{ flex:1 }}>
+              <div style={{ fontSize:13, color:W, fontWeight:600 }}>{row.lbl}</div>
+              <div style={{ fontSize:11, color:S, marginTop:2 }}>{row.desc}</div>
+            </div>
+            <T onClick={() => setNotif(p => ({ ...p, [row.k]: !p[row.k] }))} style={{
+              width:46, height:26, borderRadius:13,
+              background: notif[row.k] ? AC : "rgba(255,255,255,0.15)",
+              border:"none", position:"relative", padding:0, transition:"background .2s",
+            }}>
+              <div style={{ position:"absolute", top:3, left: notif[row.k] ? 23 : 3, width:20, height:20, borderRadius:"50%", background:"#fff", transition:"left .2s", boxShadow:"0 1px 4px rgba(0,0,0,0.3)" }}/>
+            </T>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  /* ─── Appearance ─── */
+  const AppearanceScreen = (
+    <div style={{ position:"absolute", inset:0, display:"flex", flexDirection:"column", background:themeObj.bg, animation:"afi .25s ease-out", zIndex:16 }}>
+      <div className="safe-top" style={{ display:"flex", alignItems:"center", gap:8, padding:"14px 14px" }}>
+        <T onClick={() => openSub("settings")} style={{ width:44, height:44, display:"flex", alignItems:"center", justifyContent:"center", background:"none", border:"none", color:W, borderRadius:14 }}>
+          <ChevronLeft size={22}/>
+        </T>
+        <h3 style={{ flex:1, fontSize:17, color:W, fontWeight:700 }}>Appearance</h3>
+      </div>
+      <div style={{ flex:1, overflowY:"auto", padding:"6px 20px 150px" }}>
+        <div style={{ fontSize:11, color:S, fontWeight:700, textTransform:"uppercase", letterSpacing:1, margin:"4px 4px 10px" }}>Mode</div>
+        <div style={{ display:"flex", gap:10, marginBottom:20 }}>
+          {[
+            { id:"hazel", Icon:Moon, lbl:"Dark mode", desc:"HazelPay signature" },
+            { id:"warm-grad", Icon:Sun, lbl:"Light mode", desc:"White background" },
+          ].map(m => {
+            const on = themeId === m.id;
+            return (
+              <T key={m.id} onClick={() => setThemeId(m.id)} style={{
+                flex:1, ...gl(on ? "rgba(94,234,212,0.16)" : "rgba(255,255,255,0.05)", 16, { border: on ? "1px solid rgba(94,234,212,0.35)" : "1px solid rgba(255,255,255,0.08)" }),
+                padding:"16px 12px", display:"flex", flexDirection:"column", alignItems:"center", gap:8, color: on ? AC : W,
+              }}>
+                <m.Icon size={22}/>
+                <div style={{ fontSize:13, fontWeight:700 }}>{m.lbl}</div>
+                <div style={{ fontSize:10, color:S }}>{m.desc}</div>
+              </T>
+            );
+          })}
+        </div>
+
+        <div style={{ fontSize:11, color:S, fontWeight:700, textTransform:"uppercase", letterSpacing:1, margin:"4px 4px 10px" }}>App theme</div>
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(2,1fr)", gap:10 }}>
+          {APP_THEMES.map(t => {
+            const on = themeId === t.id;
+            return (
+              <T key={t.id} onClick={() => { setThemeId(t.id); toast(`${t.name} applied`); }} style={{
+                ...gl(on ? "rgba(94,234,212,0.12)" : "rgba(255,255,255,0.04)", 14, { border: on ? "1px solid rgba(94,234,212,0.4)" : "1px solid rgba(255,255,255,0.08)", padding:0 }),
+                display:"flex", flexDirection:"column", alignItems:"stretch", gap:0, padding:0, color:W, textAlign:"left",
+              }}>
+                <div style={{ height:74, background:t.bg, borderTopLeftRadius:14, borderTopRightRadius:14, position:"relative", display:"flex", alignItems:"flex-end", padding:8 }}>
+                  <div style={{ width:22, height:22, borderRadius:"50%", background:t.accent, border:"2px solid rgba(255,255,255,0.4)" }}/>
+                  {on && (
+                    <div style={{ position:"absolute", top:6, right:6, width:22, height:22, borderRadius:"50%", background:AC, color:"#001535", display:"flex", alignItems:"center", justifyContent:"center" }}>
+                      <Check size={13} strokeWidth={3}/>
+                    </div>
+                  )}
+                </div>
+                <div style={{ padding:"10px 12px 12px" }}>
+                  <div style={{ fontSize:12, color:W, fontWeight:700 }}>{t.name}</div>
+                  <div style={{ fontSize:10, color:S, marginTop:3, lineHeight:1.35 }}>{t.desc}</div>
+                </div>
+              </T>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+
+  /* ─── Security ─── */
+  const SecurityScreen = (
+    <div style={{ position:"absolute", inset:0, display:"flex", flexDirection:"column", background:themeObj.bg, animation:"afi .25s ease-out", zIndex:16 }}>
+      <div className="safe-top" style={{ display:"flex", alignItems:"center", gap:8, padding:"14px 14px" }}>
+        <T onClick={closeSub} style={{ width:44, height:44, display:"flex", alignItems:"center", justifyContent:"center", background:"none", border:"none", color:W, borderRadius:14 }}>
+          <ChevronLeft size={22}/>
+        </T>
+        <h3 style={{ flex:1, fontSize:17, color:W, fontWeight:700 }}>Security</h3>
+      </div>
+      <div style={{ flex:1, overflowY:"auto", padding:"6px 20px 150px" }}>
+        <div style={{ fontSize:11, color:S, fontWeight:700, textTransform:"uppercase", letterSpacing:1, margin:"4px 4px 10px" }}>Authentication</div>
+        {[
+          { Icon:Shield, lbl:"Two-factor authentication", desc:"Require a 6-digit code on sign in", on:twoFA, set: () => setTwoFA(v => !v), clr:GN },
+          { Icon:Fingerprint, lbl:"Biometric unlock", desc:"Face ID / Touch ID for the app", on:biometrics, set: () => setBiometrics(v => !v), clr:AC },
+        ].map(row => (
+          <div key={row.lbl} style={{ ...gl(), padding:14, display:"flex", alignItems:"center", gap:12, marginBottom:10 }}>
+            <div style={{ width:38, height:38, borderRadius:11, background:"rgba(255,255,255,0.06)", display:"flex", alignItems:"center", justifyContent:"center" }}>
+              <row.Icon size={18} color={row.clr}/>
+            </div>
+            <div style={{ flex:1 }}>
+              <div style={{ fontSize:13, color:W, fontWeight:600 }}>{row.lbl}</div>
+              <div style={{ fontSize:11, color:S, marginTop:2 }}>{row.desc}</div>
+            </div>
+            <T onClick={row.set} style={{
+              width:46, height:26, borderRadius:13,
+              background: row.on ? AC : "rgba(255,255,255,0.15)", border:"none", position:"relative", padding:0,
+            }}>
+              <div style={{ position:"absolute", top:3, left: row.on ? 23 : 3, width:20, height:20, borderRadius:"50%", background:"#fff", transition:"left .2s", boxShadow:"0 1px 4px rgba(0,0,0,0.3)" }}/>
+            </T>
+          </div>
+        ))}
+
+        <T onClick={() => { setPinMode("setup-1"); setPinInput(""); setPinConfirm(""); openSheet("pin"); }} style={{
+          width:"100%", ...gl(), padding:14, display:"flex", alignItems:"center", gap:12, marginBottom:10, textAlign:"left",
+        }}>
+          <div style={{ width:38, height:38, borderRadius:11, background:"rgba(255,255,255,0.06)", display:"flex", alignItems:"center", justifyContent:"center" }}>
+            <KeyRound size={18} color={"#fbbf24"}/>
+          </div>
+          <div style={{ flex:1 }}>
+            <div style={{ fontSize:13, color:W, fontWeight:600 }}>Wallet PIN</div>
+            <div style={{ fontSize:11, color:S, marginTop:2 }}>{walletPin ? "Change your 4-digit wallet PIN" : "Set up a 4-digit wallet PIN"}</div>
+          </div>
+          <ChevronRight size={16} color={S2}/>
+        </T>
+
+        <div style={{ fontSize:11, color:S, fontWeight:700, textTransform:"uppercase", letterSpacing:1, margin:"18px 4px 10px" }}>Devices</div>
+        {devices.map(d => (
+          <div key={d.id} style={{ ...gl(), padding:14, display:"flex", alignItems:"center", gap:12, marginBottom:10 }}>
+            <div style={{ width:38, height:38, borderRadius:11, background:"rgba(96,165,250,0.12)", display:"flex", alignItems:"center", justifyContent:"center" }}>
+              <Smartphone size={18} color={BL}/>
+            </div>
+            <div style={{ flex:1, minWidth:0 }}>
+              <div style={{ fontSize:13, color:W, fontWeight:600, display:"flex", alignItems:"center", gap:6 }}>
+                {d.name}
+                {d.current && <span style={{ fontSize:9, color:GN, background:"rgba(52,211,153,0.15)", padding:"2px 6px", borderRadius:6, fontWeight:700 }}>THIS DEVICE</span>}
+              </div>
+              <div style={{ fontSize:11, color:S, marginTop:2 }}>{d.loc} · {d.last}</div>
+            </div>
+            {!d.current && (
+              <T onClick={() => toast(`${d.name} signed out`)} style={{ background:"none", border:"none", color:"#f87171", fontSize:11, fontWeight:700, padding:"6px 10px" }}>
+                Revoke
+              </T>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  /* ─── Help & Support ─── */
+  const HelpSupportScreen = (
+    <div style={{ position:"absolute", inset:0, display:"flex", flexDirection:"column", background:themeObj.bg, animation:"afi .25s ease-out", zIndex:16 }}>
+      <div className="safe-top" style={{ display:"flex", alignItems:"center", gap:8, padding:"14px 14px" }}>
+        <T onClick={closeSub} style={{ width:44, height:44, display:"flex", alignItems:"center", justifyContent:"center", background:"none", border:"none", color:W, borderRadius:14 }}>
+          <ChevronLeft size={22}/>
+        </T>
+        <h3 style={{ flex:1, fontSize:17, color:W, fontWeight:700 }}>Help & Support</h3>
+      </div>
+      <div style={{ flex:1, overflowY:"auto", padding:"6px 20px 150px" }}>
+        <div style={{ fontSize:11, color:S, fontWeight:700, textTransform:"uppercase", letterSpacing:1, margin:"4px 4px 10px" }}>Wallet FAQs</div>
+        {[
+          { q:"How do I send money?", a:"From the wallet page tap Send, pick a contact, choose a method, enter an amount, and confirm." },
+          { q:"What is the Pay block for?", a:"Pay opens your camera to scan a merchant QR code so you can pay them instantly." },
+          { q:"How does the budget work?", a:"Set a monthly amount under Budget. Expenses are deducted automatically per category." },
+          { q:"How do I export my expenses?", a:"Open Settings → Backup → choose CSV, XLSX or PDF to download your history." },
+          { q:"How are crypto addresses generated?", a:"Each asset has a unique address. Tap Receive on the Assets page to view and share it." },
+        ].map(f => (
+          <details key={f.q} style={{ ...gl(), padding:"12px 14px", marginBottom:8 }}>
+            <summary style={{ fontSize:13, color:W, fontWeight:600, cursor:"pointer", listStyle:"none" }}>{f.q}</summary>
+            <div style={{ fontSize:12, color:S, marginTop:8, lineHeight:1.5 }}>{f.a}</div>
+          </details>
+        ))}
+
+        <div style={{ fontSize:11, color:S, fontWeight:700, textTransform:"uppercase", letterSpacing:1, margin:"18px 4px 10px" }}>Chat FAQs</div>
+        {[
+          { q:"How do I find people?", a:"Switch to the Chat phase and tap Find. Search by name, username, email or phone." },
+          { q:"Can I send money from a chat?", a:"Yes — open a conversation, tap the money icon and pick an amount and payment method." },
+          { q:"Are my chats private?", a:"All HazelPay messages are end-to-end encrypted between sender and recipient." },
+          { q:"How do I block someone?", a:"Open the chat, tap the menu, and choose Block contact. You can unblock later from Profile." },
+        ].map(f => (
+          <details key={f.q} style={{ ...gl(), padding:"12px 14px", marginBottom:8 }}>
+            <summary style={{ fontSize:13, color:W, fontWeight:600, cursor:"pointer", listStyle:"none" }}>{f.q}</summary>
+            <div style={{ fontSize:12, color:S, marginTop:8, lineHeight:1.5 }}>{f.a}</div>
+          </details>
+        ))}
+
+        <div style={{ fontSize:11, color:S, fontWeight:700, textTransform:"uppercase", letterSpacing:1, margin:"18px 4px 10px" }}>Contact us</div>
+        <div style={{ ...gl(), padding:16, marginBottom:10 }}>
+          <div style={{ fontSize:13, color:W, fontWeight:700, marginBottom:10 }}>We usually reply within a few hours.</div>
+          <T onClick={() => { window.location.href = "mailto:support@hazelpay.app"; }} style={{
+            width:"100%", display:"flex", alignItems:"center", gap:10, padding:"12px 14px",
+            background:"rgba(94,234,212,0.12)", border:"1px solid rgba(94,234,212,0.3)", borderRadius:12, color:AC, fontSize:13, fontWeight:700, marginBottom:8,
+          }}>
+            <Mail size={16}/> support@hazelpay.app
+          </T>
+          <T onClick={() => { window.location.href = "tel:+27115550199"; }} style={{
+            width:"100%", display:"flex", alignItems:"center", gap:10, padding:"12px 14px",
+            background:"rgba(96,165,250,0.1)", border:"1px solid rgba(96,165,250,0.25)", borderRadius:12, color:BL, fontSize:13, fontWeight:700,
+          }}>
+            <Phone size={16}/> +27 11 555 0199
+          </T>
+        </div>
+      </div>
+    </div>
+  );
+
+  /* ─── QR Pay Sheet ─── */
+  const QrPaySheet = sheet === "qr-pay" && (
+    <>
+      <Backdrop onClick={closeSheet}/>
+      <SheetWrap>
+        <div style={{ padding:"6px 20px 30px" }}>
+          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:18 }}>
+            <h3 style={{ color:W, fontSize:18, fontWeight:700, margin:0 }}>Pay with QR</h3>
+            <T onClick={closeSheet} style={{ ...gl("rgba(255,255,255,0.07)","50%",{boxShadow:"none",padding:0}), width:34, height:34, display:"flex", alignItems:"center", justifyContent:"center", color:S }}>
+              <X size={16}/>
+            </T>
+          </div>
+
+          {qrPayStep === "scan" ? (
+            <>
+              <div style={{
+                position:"relative", aspectRatio:"1/1", borderRadius:20, overflow:"hidden",
+                background:"radial-gradient(ellipse at center, rgba(94,234,212,0.08), rgba(0,0,0,0.6))",
+                border:"1px solid rgba(255,255,255,0.1)", marginBottom:14,
+                display:"flex", alignItems:"center", justifyContent:"center",
+              }}>
+                <ScanLine size={72} color={AC} style={{ opacity:0.4 }}/>
+                {/* corner brackets */}
+                {[
+                  { top:14, left:14, bt:"none", br:"none" },
+                  { top:14, right:14, bt:"none", bl:"none" },
+                  { bottom:14, left:14, bb:"none", br:"none" },
+                  { bottom:14, right:14, bb:"none", bl:"none" },
+                ].map((p, i) => (
+                  <div key={i} style={{ position:"absolute", width:36, height:36, border:`3px solid ${AC}`, borderRadius:6, ...p as CSSProperties }}/>
+                ))}
+                <div style={{ position:"absolute", bottom:18, left:0, right:0, textAlign:"center", color:S, fontSize:11 }}>Align the merchant QR within the frame</div>
+              </div>
+              <div style={{ display:"flex", gap:10 }}>
+                <T onClick={() => { setQrPayStep("amount"); }} style={{
+                  flex:1, background:"linear-gradient(135deg,#5eead4,#06b6d4)", color:"#001535", border:"none", padding:"14px",
+                  borderRadius:14, fontSize:13, fontWeight:800, display:"flex", alignItems:"center", justifyContent:"center", gap:8, minHeight:52,
+                }}>
+                  <ScanLine size={16}/> Simulate Scan
+                </T>
+                <label style={{
+                  flex:1, ...gl("rgba(255,255,255,0.06)", 14), padding:"14px",
+                  display:"flex", alignItems:"center", justifyContent:"center", gap:8, color:W, fontSize:13, fontWeight:700, cursor:"pointer",
+                }}>
+                  <Camera size={16}/> Upload QR
+                  <input type="file" accept="image/*" style={{ display:"none" }} onChange={() => setQrPayStep("amount")}/>
+                </label>
+              </div>
+            </>
+          ) : (
+            <>
+              <div style={{ ...gl(), padding:14, display:"flex", alignItems:"center", gap:12, marginBottom:14 }}>
+                <div style={{ width:42, height:42, borderRadius:12, background:"rgba(94,234,212,0.15)", display:"flex", alignItems:"center", justifyContent:"center" }}>
+                  <ShoppingBag size={18} color={AC}/>
+                </div>
+                <div style={{ flex:1 }}>
+                  <div style={{ fontSize:13, color:W, fontWeight:700 }}>Pick n Pay</div>
+                  <div style={{ fontSize:11, color:S, marginTop:2 }}>Cape Town · Merchant ID 88412</div>
+                </div>
+                <CheckCircle size={20} color={GN}/>
+              </div>
+              <label style={{ display:"block", fontSize:11, color:S, fontWeight:600, marginBottom:6 }}>AMOUNT</label>
+              <input value={qrPayAmt} onChange={e => setQrPayAmt(e.target.value)} placeholder="0.00" inputMode="decimal" style={{
+                width:"100%", boxSizing:"border-box", padding:"14px 16px", ...gl(), color:W, fontSize:18, fontWeight:700, outline:"none", marginBottom:14,
+              }}/>
+              <T onClick={() => {
+                const a = parseFloat(qrPayAmt);
+                if (!a || a <= 0) return toast("Enter a valid amount");
+                closeSheet();
+                toast(`${curSym}${a.toFixed(2)} paid to Pick n Pay`);
+              }} style={{
+                width:"100%", padding:"15px", background:"linear-gradient(135deg,#5eead4,#06b6d4)", color:"#001535", border:"none", borderRadius:16, fontSize:15, fontWeight:800, minHeight:54,
+              }}>
+                Pay {curSym}{qrPayAmt || "0.00"}
+              </T>
+            </>
+          )}
+        </div>
+      </SheetWrap>
+    </>
+  );
+
+  /* ─── PIN Sheet ─── */
+  const pinTitle = pinMode === "verify" ? "Enter wallet PIN" : pinMode === "setup-1" ? "Create wallet PIN" : "Confirm wallet PIN";
+  const pinSubtitle = pinMode === "verify" ? "Required to access the Wallet" : pinMode === "setup-1" ? "Choose a 4-digit PIN" : "Re-enter your new PIN";
+  const pinValue = pinMode === "setup-2" ? pinConfirm : pinInput;
+  const setPinValue = (s: string) => pinMode === "setup-2" ? setPinConfirm(s) : setPinInput(s);
+  const submitPin = () => {
+    if (pinValue.length !== 4) return toast("Enter 4 digits");
+    if (pinMode === "verify") {
+      if (pinValue === walletPin) {
+        setPinUnlocked(true); closeSheet(); enterWallet(); setPinInput("");
+      } else { toast("Wrong PIN"); setPinInput(""); }
+    } else if (pinMode === "setup-1") {
+      setPinMode("setup-2"); setPinConfirm("");
+    } else {
+      if (pinConfirm === pinInput) {
+        setWalletPin(pinInput); setPinUnlocked(true);
+        closeSheet(); toast("Wallet PIN set"); enterWallet();
+        setPinInput(""); setPinConfirm("");
+      } else { toast("PINs don't match"); setPinMode("setup-1"); setPinInput(""); setPinConfirm(""); }
+    }
+  };
+  const PinSheet = sheet === "pin" && (
+    <>
+      <Backdrop onClick={() => { if (pinMode === "verify") closeSheet(); else { closeSheet(); setPinInput(""); setPinConfirm(""); } }}/>
+      <SheetWrap>
+        <div style={{ padding:"6px 20px 30px" }}>
+          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:6 }}>
+            <h3 style={{ color:W, fontSize:18, fontWeight:700, margin:0 }}>{pinTitle}</h3>
+            <T onClick={closeSheet} style={{ ...gl("rgba(255,255,255,0.07)","50%",{boxShadow:"none",padding:0}), width:34, height:34, display:"flex", alignItems:"center", justifyContent:"center", color:S }}>
+              <X size={16}/>
+            </T>
+          </div>
+          <div style={{ fontSize:12, color:S, marginBottom:18 }}>{pinSubtitle}</div>
+
+          <div style={{ display:"flex", justifyContent:"center", gap:14, marginBottom:22 }}>
+            {[0,1,2,3].map(i => (
+              <div key={i} style={{
+                width:52, height:60, borderRadius:14, ...gl("rgba(255,255,255,0.06)", 14, { boxShadow:"none", padding:0 }),
+                border: pinValue.length === i ? "1.5px solid " + AC : "1px solid rgba(255,255,255,0.12)",
+                display:"flex", alignItems:"center", justifyContent:"center",
+                fontSize:24, fontWeight:800, color:W,
+              }}>
+                {pinValue[i] ? "•" : ""}
+              </div>
+            ))}
+          </div>
+
+          <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:10, marginBottom:14 }}>
+            {[1,2,3,4,5,6,7,8,9].map(n => (
+              <T key={n} onClick={() => { if (pinValue.length < 4) setPinValue(pinValue + n); }} style={{
+                ...gl("rgba(255,255,255,0.05)", 16, { boxShadow:"none", padding:0 }),
+                minHeight:54, fontSize:22, fontWeight:700, color:W,
+              }}>{n}</T>
+            ))}
+            <T onClick={() => setPinValue("")} style={{
+              ...gl("rgba(255,255,255,0.03)", 16, { boxShadow:"none", padding:0 }),
+              minHeight:54, fontSize:12, fontWeight:700, color:S,
+            }}>Clear</T>
+            <T onClick={() => { if (pinValue.length < 4) setPinValue(pinValue + "0"); }} style={{
+              ...gl("rgba(255,255,255,0.05)", 16, { boxShadow:"none", padding:0 }),
+              minHeight:54, fontSize:22, fontWeight:700, color:W,
+            }}>0</T>
+            <T onClick={() => setPinValue(pinValue.slice(0,-1))} style={{
+              ...gl("rgba(255,255,255,0.03)", 16, { boxShadow:"none", padding:0 }),
+              minHeight:54, color:S, display:"flex", alignItems:"center", justifyContent:"center",
+            }}><ChevronLeft size={20}/></T>
+          </div>
+
+          <T onClick={submitPin} style={{
+            width:"100%", padding:"15px", background:"linear-gradient(135deg,#5eead4,#06b6d4)", color:"#001535",
+            border:"none", borderRadius:16, fontSize:15, fontWeight:800, minHeight:54,
+            opacity: pinValue.length === 4 ? 1 : 0.5,
+          }}>
+            {pinMode === "verify" ? "Unlock Wallet" : pinMode === "setup-1" ? "Continue" : "Confirm PIN"}
+          </T>
+        </div>
+      </SheetWrap>
+    </>
+  );
+
 
   /* ─── FLOATING GLASS NAV ─── */
   type NavItem = { id:string; Icon:LucideIcon; label:string; fn:() => void; on:boolean };
