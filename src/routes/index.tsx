@@ -1293,8 +1293,8 @@ function HazelPayApp() {
         <div style={{ marginTop:14, ...gl(), padding:6 }}>
           {[
             { Icon:SettingsIcon, label:"Settings", desc:"Currency, language, backup, categories", clr:AC, bg:"rgba(94,234,212,0.12)", fn: () => openSub("settings") },
-            { Icon:Shield, label:"Security", desc:"2FA, biometrics, devices", clr:GN, bg:"rgba(52,211,153,0.12)", fn: () => toast("Security") },
-            { Icon:HelpCircle, label:"Help & Support", desc:"FAQ, contact us", clr:PP, bg:"rgba(192,132,252,0.12)", fn: () => toast("Help") },
+            { Icon:Shield, label:"Security", desc:"2FA, biometrics, devices", clr:GN, bg:"rgba(52,211,153,0.12)", fn: () => openSub("security") },
+            { Icon:HelpCircle, label:"Help & Support", desc:"FAQ, contact us", clr:PP, bg:"rgba(192,132,252,0.12)", fn: () => openSub("help") },
           ].map((row, i, arr) => (
             <T key={row.label} onClick={row.fn} active="rgba(255,255,255,0.05)" style={{ width:"100%", display:"flex", alignItems:"center", gap:12, padding:"12px 14px", background:"none", border:"none", borderBottom: i < arr.length-1 ? "1px solid rgba(255,255,255,0.05)" : "none", textAlign:"left" }}>
               <div style={{ width:36, height:36, borderRadius:11, background:row.bg, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
