@@ -888,7 +888,7 @@ function HazelPayApp() {
           { Icon:Send, label:"Send", clr:AC, bg:"rgba(94,234,212,0.08)", fn: () => { setSendStep(1); setSendRecip(null); setSendMeth(null); openSheet("send"); } },
           { Icon:Download, label:"Receive", clr:GN, bg:"rgba(52,211,153,0.08)", fn: () => openSheet("receive") },
           { Icon:ArrowLeftRight, label:"Swap", clr:BL, bg:"rgba(96,165,250,0.08)", fn: () => openSheet("swap") },
-          { Icon:Users, label:"People", clr:PP, bg:"rgba(192,132,252,0.08)", fn: () => openSub("find-people") },
+          { Icon:QrCode, label:"Pay", clr:PP, bg:"rgba(192,132,252,0.08)", fn: () => { setQrPayStep("scan"); setQrPayAmt(""); openSheet("qr-pay"); } },
         ].map(a => (
           <T key={a.label} onClick={a.fn} style={{ ...gl(a.bg, 16, { boxShadow:"none", padding:0 }), display:"flex", flexDirection:"column", alignItems:"center", gap:6, padding:"14px 6px", color:a.clr, minHeight:74 }}>
             <a.Icon size={20} />
