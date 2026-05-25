@@ -434,11 +434,12 @@ function CardVisual({
 type Screen = "home" | "analytics" | "wallet" | "chat" | "profile" | "chat-view" | "expenses";
 type SubScreen =
   | null | "edit-profile" | "find-people" | "settings" | "category-detail"
-  | "backup" | "account-settings" | "income-cats" | "expense-cats";
+  | "backup" | "account-settings" | "income-cats" | "expense-cats"
+  | "notifications" | "appearance" | "security" | "help";
 type Sheet =
   | null | "send" | "add-card" | "month-picker" | "budget-edit"
   | "currency-picker" | "language-picker" | "add-account" | "add-expense"
-  | "swap" | "receive";
+  | "swap" | "receive" | "qr-pay" | "pin";
 type Phase = "chat" | "wallet";
 
 function HazelPayApp() {
