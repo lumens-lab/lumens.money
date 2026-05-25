@@ -2464,11 +2464,11 @@ function HazelPayApp() {
         .safe-top { padding-top: env(safe-area-inset-top, 0px); }
         .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
       `}</style>
-      <div className="hp-shell" style={{ minHeight:"100vh", width:"100%", display:"flex", justifyContent:"center", background:"#001535" }}>
+      <div className="hp-shell" style={{ minHeight:"100vh", width:"100%", display:"flex", justifyContent:"center", background: themeObj.light ? "#f3f4f6" : "#001535" }}>
         <div style={{
           height:"100vh", display:"flex", flexDirection:"column",
           width:"100%", maxWidth:430, margin:"0 auto", position:"relative",
-          background:"linear-gradient(160deg,#001535 0%,#001e50 18%,#002860 38%,#0a3650 58%,#0d4248 78%,#0a3838 100%)",
+          background: themeObj.bg,
           fontFamily:"Montserrat, sans-serif", overflow:"hidden",
         }}>
           <div style={{ position:"absolute", top:-80, right:-80, width:240, height:240, background:"radial-gradient(circle,rgba(94,234,212,0.06) 0%,transparent 70%)", borderRadius:"50%", pointerEvents:"none", animation:"hp-float1 8s ease-in-out infinite" }}/>
