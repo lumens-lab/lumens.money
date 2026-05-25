@@ -594,6 +594,37 @@ function HazelPayApp() {
   const [expReceipt, setExpReceipt] = useState<string>("");
   const [viewReceipt, setViewReceipt] = useState<string>("");
 
+  // Appearance / theme
+  const [themeId, setThemeId] = useState<string>("hazel");
+  const themeObj = APP_THEMES.find(t => t.id === themeId) || APP_THEMES[0];
+
+  // Notifications prefs
+  const [notif, setNotif] = useState({
+    pushAll: true, payments: true, requests: true, chat: true,
+    budget: true, security: true, marketing: false, sound: true, vibrate: true,
+  });
+
+  // Security (2FA, biometrics, devices)
+  const [twoFA, setTwoFA] = useState(false);
+  const [biometrics, setBiometrics] = useState(true);
+  const [devices] = useState([
+    { id:1, name:"iPhone 15 Pro", loc:"Cape Town, ZA", current:true, last:"Active now" },
+    { id:2, name:"MacBook Pro", loc:"Cape Town, ZA", current:false, last:"2 hours ago" },
+    { id:3, name:"iPad Air", loc:"Johannesburg, ZA", current:false, last:"3 days ago" },
+  ]);
+
+  // Wallet PIN
+  const [walletPin, setWalletPin] = useState<string>("");
+  const [pinUnlocked, setPinUnlocked] = useState(false);
+  const [pinMode, setPinMode] = useState<"setup-1"|"setup-2"|"verify">("setup-1");
+  const [pinInput, setPinInput] = useState("");
+  const [pinConfirm, setPinConfirm] = useState("");
+
+  // QR pay
+  const [qrPayStep, setQrPayStep] = useState<"scan"|"amount">("scan");
+  const [qrPayAmt, setQrPayAmt] = useState("");
+
+
   // Swap & Receive
   const [swapFrom, setSwapFrom] = useState("btc");
   const [swapTo, setSwapTo] = useState("eth");
