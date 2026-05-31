@@ -14,165 +14,210 @@ export type Database = {
   }
   public: {
     Tables: {
-      calls: {
+      budget_categories: {
         Row: {
-          conversation_id: string | null
-          ended_at: string | null
+          colour: string
+          created_at: string | null
+          icon: string
           id: string
-          participants: Json | null
-          room_name: string
-          started_at: string | null
-          started_by: string | null
-          type: Database["public"]["Enums"]["call_type"]
+          monthly_limit_cents: number | null
+          name: string
+          user_id: string
         }
         Insert: {
-          conversation_id?: string | null
-          ended_at?: string | null
+          colour: string
+          created_at?: string | null
+          icon: string
           id?: string
-          participants?: Json | null
-          room_name: string
-          started_at?: string | null
-          started_by?: string | null
-          type?: Database["public"]["Enums"]["call_type"]
+          monthly_limit_cents?: number | null
+          name: string
+          user_id: string
         }
         Update: {
-          conversation_id?: string | null
-          ended_at?: string | null
+          colour?: string
+          created_at?: string | null
+          icon?: string
           id?: string
-          participants?: Json | null
-          room_name?: string
-          started_at?: string | null
-          started_by?: string | null
-          type?: Database["public"]["Enums"]["call_type"]
+          monthly_limit_cents?: number | null
+          name?: string
+          user_id?: string
         }
         Relationships: [
           {
-            foreignKeyName: "calls_conversation_id_fkey"
-            columns: ["conversation_id"]
+            foreignKeyName: "budget_categories_user_id_fkey"
+            columns: ["user_id"]
             isOneToOne: false
-            referencedRelation: "conversations"
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
       }
       contacts: {
         Row: {
-          contact_user_id: string
+          addressee_id: string
+          confirmed_at: string | null
           created_at: string | null
           id: string
-          owner_id: string
-          status: Database["public"]["Enums"]["contact_status"]
+          requester_id: string
+          status: string
         }
         Insert: {
-          contact_user_id: string
+          addressee_id: string
+          confirmed_at?: string | null
           created_at?: string | null
           id?: string
-          owner_id: string
-          status?: Database["public"]["Enums"]["contact_status"]
+          requester_id: string
+          status?: string
         }
         Update: {
-          contact_user_id?: string
+          addressee_id?: string
+          confirmed_at?: string | null
           created_at?: string | null
           id?: string
-          owner_id?: string
-          status?: Database["public"]["Enums"]["contact_status"]
-        }
-        Relationships: []
-      }
-      conversation_members: {
-        Row: {
-          conversation_id: string
-          joined_at: string | null
-          last_read_at: string | null
-          role: string
-          user_id: string
-        }
-        Insert: {
-          conversation_id: string
-          joined_at?: string | null
-          last_read_at?: string | null
-          role?: string
-          user_id: string
-        }
-        Update: {
-          conversation_id?: string
-          joined_at?: string | null
-          last_read_at?: string | null
-          role?: string
-          user_id?: string
+          requester_id?: string
+          status?: string
         }
         Relationships: [
           {
-            foreignKeyName: "conversation_members_conversation_id_fkey"
-            columns: ["conversation_id"]
+            foreignKeyName: "contacts_addressee_id_fkey"
+            columns: ["addressee_id"]
             isOneToOne: false
-            referencedRelation: "conversations"
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contacts_requester_id_fkey"
+            columns: ["requester_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
       }
       conversations: {
         Row: {
-          avatar_url: string | null
           created_at: string | null
-          created_by: string | null
           id: string
           last_message_at: string | null
-          name: string | null
-          type: Database["public"]["Enums"]["conversation_type"]
+          participant_a: string
+          participant_b: string
         }
         Insert: {
-          avatar_url?: string | null
           created_at?: string | null
-          created_by?: string | null
           id?: string
           last_message_at?: string | null
-          name?: string | null
-          type?: Database["public"]["Enums"]["conversation_type"]
+          participant_a: string
+          participant_b: string
         }
         Update: {
-          avatar_url?: string | null
           created_at?: string | null
-          created_by?: string | null
           id?: string
           last_message_at?: string | null
-          name?: string | null
-          type?: Database["public"]["Enums"]["conversation_type"]
+          participant_a?: string
+          participant_b?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "conversations_participant_a_fkey"
+            columns: ["participant_a"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_participant_b_fkey"
+            columns: ["participant_b"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ledger_entries: {
+        Row: {
+          amount_cents: number
+          balance_after_cents: number
+          category: string | null
+          created_at: string
+          description: string | null
+          direction: string
+          id: string
+          idempotency_key: string
+          transaction_ref: string
+          wallet_id: string
+        }
+        Insert: {
+          amount_cents: number
+          balance_after_cents: number
+          category?: string | null
+          created_at?: string
+          description?: string | null
+          direction: string
+          id?: string
+          idempotency_key: string
+          transaction_ref: string
+          wallet_id: string
+        }
+        Update: {
+          amount_cents?: number
+          balance_after_cents?: number
+          category?: string | null
+          created_at?: string
+          description?: string | null
+          direction?: string
+          id?: string
+          idempotency_key?: string
+          transaction_ref?: string
+          wallet_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ledger_entries_wallet_id_fkey"
+            columns: ["wallet_id"]
+            isOneToOne: false
+            referencedRelation: "wallets"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       messages: {
         Row: {
-          attachment_url: string | null
-          body: string | null
+          content_encrypted: string
+          content_type: string | null
           conversation_id: string
           created_at: string | null
-          deleted_at: string | null
-          edited_at: string | null
+          delivered_at: string | null
           id: string
-          reply_to: string | null
+          is_read: boolean | null
+          media_url: string | null
+          payment_ref: string | null
+          read_at: string | null
           sender_id: string
         }
         Insert: {
-          attachment_url?: string | null
-          body?: string | null
+          content_encrypted: string
+          content_type?: string | null
           conversation_id: string
           created_at?: string | null
-          deleted_at?: string | null
-          edited_at?: string | null
+          delivered_at?: string | null
           id?: string
-          reply_to?: string | null
+          is_read?: boolean | null
+          media_url?: string | null
+          payment_ref?: string | null
+          read_at?: string | null
           sender_id: string
         }
         Update: {
-          attachment_url?: string | null
-          body?: string | null
+          content_encrypted?: string
+          content_type?: string | null
           conversation_id?: string
           created_at?: string | null
-          deleted_at?: string | null
-          edited_at?: string | null
+          delivered_at?: string | null
           id?: string
-          reply_to?: string | null
+          is_read?: boolean | null
+          media_url?: string | null
+          payment_ref?: string | null
+          read_at?: string | null
           sender_id?: string
         }
         Relationships: [
@@ -184,10 +229,17 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "messages_reply_to_fkey"
-            columns: ["reply_to"]
+            foreignKeyName: "messages_payment_ref_fkey"
+            columns: ["payment_ref"]
             isOneToOne: false
-            referencedRelation: "messages"
+            referencedRelation: "transactions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -198,71 +250,212 @@ export type Database = {
           bio: string | null
           created_at: string | null
           display_name: string
+          email: string | null
           id: string
+          is_online: boolean | null
+          kyc_status: string | null
           last_seen: string | null
           phone: string | null
+          pin_hash: string | null
+          updated_at: string | null
+          username: string
         }
         Insert: {
           avatar_url?: string | null
           bio?: string | null
           created_at?: string | null
           display_name: string
+          email?: string | null
           id: string
+          is_online?: boolean | null
+          kyc_status?: string | null
           last_seen?: string | null
           phone?: string | null
+          pin_hash?: string | null
+          updated_at?: string | null
+          username: string
         }
         Update: {
           avatar_url?: string | null
           bio?: string | null
           created_at?: string | null
           display_name?: string
+          email?: string | null
           id?: string
+          is_online?: boolean | null
+          kyc_status?: string | null
           last_seen?: string | null
           phone?: string | null
+          pin_hash?: string | null
+          updated_at?: string | null
+          username?: string
         }
         Relationships: []
       }
       push_subscriptions: {
         Row: {
-          auth: string
           created_at: string | null
-          endpoint: string
           id: string
-          p256dh: string
+          subscription: Json
           user_id: string
         }
         Insert: {
-          auth: string
           created_at?: string | null
-          endpoint: string
           id?: string
-          p256dh: string
+          subscription: Json
           user_id: string
         }
         Update: {
-          auth?: string
           created_at?: string | null
-          endpoint?: string
           id?: string
-          p256dh?: string
+          subscription?: Json
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "push_subscriptions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      transactions: {
+        Row: {
+          amount_cents: number
+          category: string | null
+          completed_at: string | null
+          created_at: string | null
+          currency: string
+          id: string
+          method: string
+          note: string | null
+          recipient_id: string | null
+          recipient_wallet_id: string | null
+          sender_id: string | null
+          sender_wallet_id: string | null
+          status: string | null
+        }
+        Insert: {
+          amount_cents: number
+          category?: string | null
+          completed_at?: string | null
+          created_at?: string | null
+          currency?: string
+          id?: string
+          method: string
+          note?: string | null
+          recipient_id?: string | null
+          recipient_wallet_id?: string | null
+          sender_id?: string | null
+          sender_wallet_id?: string | null
+          status?: string | null
+        }
+        Update: {
+          amount_cents?: number
+          category?: string | null
+          completed_at?: string | null
+          created_at?: string | null
+          currency?: string
+          id?: string
+          method?: string
+          note?: string | null
+          recipient_id?: string | null
+          recipient_wallet_id?: string | null
+          sender_id?: string | null
+          sender_wallet_id?: string | null
+          status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transactions_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transactions_recipient_wallet_id_fkey"
+            columns: ["recipient_wallet_id"]
+            isOneToOne: false
+            referencedRelation: "wallets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transactions_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transactions_sender_wallet_id_fkey"
+            columns: ["sender_wallet_id"]
+            isOneToOne: false
+            referencedRelation: "wallets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wallets: {
+        Row: {
+          created_at: string | null
+          currency: string
+          id: string
+          is_default: boolean | null
+          name: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          currency?: string
+          id?: string
+          is_default?: boolean | null
+          name?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          currency?: string
+          id?: string
+          is_default?: boolean | null
+          name?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wallets_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
-      [_ in never]: never
-    }
-    Functions: {
-      is_conversation_member: {
-        Args: { _conv: string; _user: string }
-        Returns: boolean
+      wallet_balances: {
+        Row: {
+          balance_cents: number | null
+          wallet_id: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ledger_entries_wallet_id_fkey"
+            columns: ["wallet_id"]
+            isOneToOne: false
+            referencedRelation: "wallets"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
+    Functions: {
+      [_ in never]: never
+    }
     Enums: {
-      call_type: "audio" | "video" | "group"
-      contact_status: "pending" | "accepted" | "blocked"
-      conversation_type: "direct" | "group"
+      [_ in never]: never
     }
     CompositeTypes: {
       [_ in never]: never
@@ -389,10 +582,6 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {
-      call_type: ["audio", "video", "group"],
-      contact_status: ["pending", "accepted", "blocked"],
-      conversation_type: ["direct", "group"],
-    },
+    Enums: {},
   },
 } as const
