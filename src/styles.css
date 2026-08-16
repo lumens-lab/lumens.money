@@ -77,19 +77,29 @@
   --glass-border: rgba(255, 255, 255, 0.08);
 }
 
-.dark { /* same as root — dark-first */
+.dark {
+  /* same as root — dark-first */
   --background: oklch(0.18 0.04 264);
 }
 
 @layer base {
-  * { border-color: var(--color-border); }
-  html, body {
-    background: #0F172A;
+  * {
+    border-color: var(--color-border);
+  }
+  html,
+  body {
+    background: #0f172a;
     color: var(--color-foreground);
     font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
   }
-  h1, h2, h3, h4, .font-head { font-family: var(--font-head); }
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-head {
+    font-family: var(--font-head);
+  }
 }
 
 @layer utilities {
@@ -111,14 +121,26 @@
     color: white;
   }
   .bubble-recv {
-    background: rgba(255, 255, 255, 0.10);
+    background: rgba(255, 255, 255, 0.1);
     backdrop-filter: blur(8px);
     color: white;
   }
-  .safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), 16px); }
-  .safe-top { padding-top: max(env(safe-area-inset-top), 16px); }
-  .scroll-snap-x { scroll-snap-type: x mandatory; }
-  .snap-center { scroll-snap-align: center; }
-  .no-scrollbar::-webkit-scrollbar { display: none; }
-  .no-scrollbar { scrollbar-width: none; }
+  .safe-bottom {
+    padding-bottom: max(env(safe-area-inset-bottom), 16px);
+  }
+  .safe-top {
+    padding-top: max(env(safe-area-inset-top), 16px);
+  }
+  .scroll-snap-x {
+    scroll-snap-type: x mandatory;
+  }
+  .snap-center {
+    scroll-snap-align: center;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
 }

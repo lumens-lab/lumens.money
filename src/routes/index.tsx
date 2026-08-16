@@ -3,9 +3,28 @@ import { useState, useEffect, useMemo, useCallback, type ReactNode } from "react
 import { toast } from "sonner";
 import bcrypt from "bcryptjs";
 import {
-  Home, BarChart2, Wallet as WalletIcon, MessageCircle, Phone, User as UserIcon,
-  Bell, Send, QrCode, Download, ArrowDownLeft, ChevronRight, Eye, EyeOff,
-  Plus, Search, LogOut, Loader2, Check, X, ArrowLeft, Camera,
+  Home,
+  BarChart2,
+  Wallet as WalletIcon,
+  MessageCircle,
+  Phone,
+  User as UserIcon,
+  Bell,
+  Send,
+  QrCode,
+  Download,
+  ArrowDownLeft,
+  ChevronRight,
+  Eye,
+  EyeOff,
+  Plus,
+  Search,
+  LogOut,
+  Loader2,
+  Check,
+  X,
+  ArrowLeft,
+  Camera,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
@@ -17,9 +36,15 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Lumens — Pay. Chat. Belong." },
-      { name: "description", content: "Lumens: encrypted payments, chat, and a wallet built for Africa." },
+      {
+        name: "description",
+        content: "Lumens: encrypted payments, chat, and a wallet built for Africa.",
+      },
       { property: "og:title", content: "Lumens — Pay. Chat. Belong." },
-      { property: "og:description", content: "Encrypted P2P payments, chat, and wallet for South Africa." },
+      {
+        property: "og:description",
+        content: "Encrypted P2P payments, chat, and wallet for South Africa.",
+      },
     ],
   }),
   component: LumensApp,
@@ -50,9 +75,15 @@ type AuthScreen = "welcome" | "signin" | "signup";
 
 function AuthFlow() {
   const [screen, setScreen] = useState<AuthScreen>("welcome");
-  if (screen === "signin") return <SignInScreen onBack={() => setScreen("welcome")} onSwitch={() => setScreen("signup")} />;
-  if (screen === "signup") return <SignUpFlow onBack={() => setScreen("welcome")} onSwitch={() => setScreen("signin")} />;
-  return <WelcomeScreen onSignIn={() => setScreen("signin")} onSignUp={() => setScreen("signup")} />;
+  if (screen === "signin")
+    return (
+      <SignInScreen onBack={() => setScreen("welcome")} onSwitch={() => setScreen("signup")} />
+    );
+  if (screen === "signup")
+    return <SignUpFlow onBack={() => setScreen("welcome")} onSwitch={() => setScreen("signin")} />;
+  return (
+    <WelcomeScreen onSignIn={() => setScreen("signin")} onSignUp={() => setScreen("signup")} />
+  );
 }
 
 function WelcomeScreen({ onSignIn, onSignUp }: { onSignIn: () => void; onSignUp: () => void }) {
@@ -102,21 +133,38 @@ function SignInScreen({ onBack, onSwitch }: { onBack: () => void; onSwitch: () =
 
   const google = async () => {
     setBusy(true);
-    const res = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
+    const res = await lovable.auth.signInWithOAuth("google", {
+      redirect_uri: window.location.origin,
+    });
     setBusy(false);
     if (res.error) toast.error(res.error.message ?? "Google sign-in failed");
   };
 
   return (
     <div className="min-h-screen bg-[#0F172A] px-6 py-8 safe-top safe-bottom flex flex-col">
-      <button onClick={onBack} className="w-10 h-10 rounded-full glass flex items-center justify-center text-white mb-6">
+      <button
+        onClick={onBack}
+        className="w-10 h-10 rounded-full glass flex items-center justify-center text-white mb-6"
+      >
         <ArrowLeft className="w-5 h-5" />
       </button>
       <h1 className="font-head text-3xl font-bold text-white mb-2">Welcome back</h1>
       <p className="text-white/60 mb-8">Sign in to your Lumens account</p>
       <form onSubmit={submit} className="space-y-4">
-        <LumensInput type="email" label="Email" value={email} onChange={setEmail} placeholder="you@example.com" />
-        <LumensInput type="password" label="Password" value={password} onChange={setPassword} placeholder="••••••••" />
+        <LumensInput
+          type="email"
+          label="Email"
+          value={email}
+          onChange={setEmail}
+          placeholder="you@example.com"
+        />
+        <LumensInput
+          type="password"
+          label="Password"
+          value={password}
+          onChange={setPassword}
+          placeholder="••••••••"
+        />
         <button
           disabled={busy || !email || !password}
           className="w-full py-4 rounded-2xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-semibold transition-colors"
@@ -129,7 +177,11 @@ function SignInScreen({ onBack, onSwitch }: { onBack: () => void; onSwitch: () =
         <span className="text-white/40 text-xs">OR</span>
         <div className="flex-1 h-px bg-white/10" />
       </div>
-      <button onClick={google} disabled={busy} className="w-full py-4 rounded-2xl glass text-white font-semibold flex items-center justify-center gap-2">
+      <button
+        onClick={google}
+        disabled={busy}
+        className="w-full py-4 rounded-2xl glass text-white font-semibold flex items-center justify-center gap-2"
+      >
         <GoogleIcon /> Continue with Google
       </button>
       <button onClick={onSwitch} className="mt-auto text-center text-white/60 text-sm">
@@ -196,10 +248,7 @@ function SignUpFlow({ onBack, onSwitch }: { onBack: () => void; onSwitch: () => 
     }
     // Save PIN + phone on profile (the trigger created the row already)
     if (out.user) {
-      await supabase
-        .from("profiles")
-        .update({ pin_hash, phone: data.phone })
-        .eq("id", out.user.id);
+      await supabase.from("profiles").update({ pin_hash, phone: data.phone }).eq("id", out.user.id);
     }
     setBusy(false);
     toast.success("Welcome to Lumens!");
@@ -208,12 +257,18 @@ function SignUpFlow({ onBack, onSwitch }: { onBack: () => void; onSwitch: () => 
   return (
     <div className="min-h-screen bg-[#0F172A] px-6 py-8 safe-top safe-bottom flex flex-col">
       <div className="flex items-center justify-between mb-6">
-        <button onClick={step === 1 ? onBack : () => setStep(step - 1)} className="w-10 h-10 rounded-full glass flex items-center justify-center text-white">
+        <button
+          onClick={step === 1 ? onBack : () => setStep(step - 1)}
+          className="w-10 h-10 rounded-full glass flex items-center justify-center text-white"
+        >
           <ArrowLeft className="w-5 h-5" />
         </button>
         <div className="flex gap-1.5">
           {[1, 2, 3].map((i) => (
-            <div key={i} className={`h-1.5 w-8 rounded-full ${i <= step ? "bg-blue-500" : "bg-white/15"}`} />
+            <div
+              key={i}
+              className={`h-1.5 w-8 rounded-full ${i <= step ? "bg-blue-500" : "bg-white/15"}`}
+            />
           ))}
         </div>
         <div className="w-10" />
@@ -224,23 +279,63 @@ function SignUpFlow({ onBack, onSwitch }: { onBack: () => void; onSwitch: () => 
           <h1 className="font-head text-3xl font-bold text-white mb-2">Tell us who you are</h1>
           <p className="text-white/60 mb-6">Step 1 of 3 — Identity</p>
           <div className="space-y-4">
-            <LumensInput label="Full name" value={data.display_name} onChange={(v) => setData({ ...data, display_name: v })} placeholder="Kojo Mensah" />
+            <LumensInput
+              label="Full name"
+              value={data.display_name}
+              onChange={(v) => setData({ ...data, display_name: v })}
+              placeholder="Kojo Mensah"
+            />
             <div>
-              <LumensInput label="Username" value={data.username} onChange={(v) => setData({ ...data, username: v.replace(/[^a-z0-9_]/gi, "").toLowerCase() })} placeholder="kojo" />
+              <LumensInput
+                label="Username"
+                value={data.username}
+                onChange={(v) =>
+                  setData({ ...data, username: v.replace(/[^a-z0-9_]/gi, "").toLowerCase() })
+                }
+                placeholder="kojo"
+              />
               {data.username.length >= 3 && (
                 <div className="mt-2 text-xs flex items-center gap-1">
-                  {usernameOk === null ? <Loader2 className="w-3 h-3 animate-spin text-white/40" />
-                    : usernameOk ? <><Check className="w-3 h-3 text-emerald-400" /><span className="text-emerald-400">@{data.username} is available</span></>
-                    : <><X className="w-3 h-3 text-red-400" /><span className="text-red-400">Username taken</span></>}
+                  {usernameOk === null ? (
+                    <Loader2 className="w-3 h-3 animate-spin text-white/40" />
+                  ) : usernameOk ? (
+                    <>
+                      <Check className="w-3 h-3 text-emerald-400" />
+                      <span className="text-emerald-400">@{data.username} is available</span>
+                    </>
+                  ) : (
+                    <>
+                      <X className="w-3 h-3 text-red-400" />
+                      <span className="text-red-400">Username taken</span>
+                    </>
+                  )}
                 </div>
               )}
             </div>
-            <LumensInput type="email" label="Email" value={data.email} onChange={(v) => setData({ ...data, email: v })} placeholder="you@example.com" />
-            <LumensInput type="password" label="Password" value={data.password} onChange={(v) => setData({ ...data, password: v })} placeholder="Min. 8 characters" />
+            <LumensInput
+              type="email"
+              label="Email"
+              value={data.email}
+              onChange={(v) => setData({ ...data, email: v })}
+              placeholder="you@example.com"
+            />
+            <LumensInput
+              type="password"
+              label="Password"
+              value={data.password}
+              onChange={(v) => setData({ ...data, password: v })}
+              placeholder="Min. 8 characters"
+            />
           </div>
           <button
             onClick={() => setStep(2)}
-            disabled={!data.display_name || !data.username || usernameOk !== true || !data.email || data.password.length < 8}
+            disabled={
+              !data.display_name ||
+              !data.username ||
+              usernameOk !== true ||
+              !data.email ||
+              data.password.length < 8
+            }
             className="mt-8 w-full py-4 rounded-2xl bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white font-semibold"
           >
             Continue
@@ -253,9 +348,27 @@ function SignUpFlow({ onBack, onSwitch }: { onBack: () => void; onSwitch: () => 
           <h1 className="font-head text-3xl font-bold text-white mb-2">Secure your account</h1>
           <p className="text-white/60 mb-6">Step 2 of 3 — PIN & phone</p>
           <div className="space-y-4">
-            <LumensInput type="tel" label="Phone (optional)" value={data.phone} onChange={(v) => setData({ ...data, phone: v })} placeholder="+27 XX XXX XXXX" />
-            <LumensInput type="password" label="6-digit PIN" value={data.pin} onChange={(v) => setData({ ...data, pin: v.replace(/\D/g, "").slice(0, 6) })} placeholder="••••••" />
-            <LumensInput type="password" label="Confirm PIN" value={data.pinConfirm} onChange={(v) => setData({ ...data, pinConfirm: v.replace(/\D/g, "").slice(0, 6) })} placeholder="••••••" />
+            <LumensInput
+              type="tel"
+              label="Phone (optional)"
+              value={data.phone}
+              onChange={(v) => setData({ ...data, phone: v })}
+              placeholder="+27 XX XXX XXXX"
+            />
+            <LumensInput
+              type="password"
+              label="6-digit PIN"
+              value={data.pin}
+              onChange={(v) => setData({ ...data, pin: v.replace(/\D/g, "").slice(0, 6) })}
+              placeholder="••••••"
+            />
+            <LumensInput
+              type="password"
+              label="Confirm PIN"
+              value={data.pinConfirm}
+              onChange={(v) => setData({ ...data, pinConfirm: v.replace(/\D/g, "").slice(0, 6) })}
+              placeholder="••••••"
+            />
           </div>
           <button
             onClick={() => setStep(3)}
@@ -277,8 +390,16 @@ function SignUpFlow({ onBack, onSwitch }: { onBack: () => void; onSwitch: () => 
             <Row label="Email" value={data.email} />
             <Row label="PIN" value="••••••" />
           </div>
-          <button onClick={submit} disabled={busy} className="mt-8 w-full py-4 rounded-2xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-semibold">
-            {busy ? <Loader2 className="w-5 h-5 animate-spin mx-auto" /> : "Create my Lumens account"}
+          <button
+            onClick={submit}
+            disabled={busy}
+            className="mt-8 w-full py-4 rounded-2xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-semibold"
+          >
+            {busy ? (
+              <Loader2 className="w-5 h-5 animate-spin mx-auto" />
+            ) : (
+              "Create my Lumens account"
+            )}
           </button>
         </>
       )}
@@ -300,8 +421,18 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 function LumensInput({
-  label, value, onChange, type = "text", placeholder,
-}: { label: string; value: string; onChange: (v: string) => void; type?: string; placeholder?: string }) {
+  label,
+  value,
+  onChange,
+  type = "text",
+  placeholder,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  type?: string;
+  placeholder?: string;
+}) {
   return (
     <div>
       <label className="block text-xs uppercase tracking-wider text-white/50 mb-2">{label}</label>
@@ -319,10 +450,22 @@ function LumensInput({
 function GoogleIcon() {
   return (
     <svg width="18" height="18" viewBox="0 0 18 18">
-      <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/>
-      <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/>
-      <path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/>
-      <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/>
+      <path
+        fill="#4285F4"
+        d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"
+      />
+      <path
+        fill="#34A853"
+        d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"
+      />
+      <path
+        fill="#EA4335"
+        d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"
+      />
     </svg>
   );
 }
@@ -341,7 +484,12 @@ function MainApp({ userId, email }: { userId: string; email: string }) {
   const refresh = useCallback(async () => {
     const [pRes, wRes] = await Promise.all([
       supabase.from("profiles").select("*").eq("id", userId).maybeSingle(),
-      supabase.from("wallets").select("*").eq("user_id", userId).eq("is_default", true).maybeSingle(),
+      supabase
+        .from("wallets")
+        .select("*")
+        .eq("user_id", userId)
+        .eq("is_default", true)
+        .maybeSingle(),
     ]);
     if (pRes.data) setProfile(pRes.data as Profile);
     if (wRes.data) {
@@ -355,7 +503,9 @@ function MainApp({ userId, email }: { userId: string; email: string }) {
     }
   }, [userId]);
 
-  useEffect(() => { refresh(); }, [refresh]);
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
 
   if (!profile || !wallet) {
     return (
@@ -367,10 +517,18 @@ function MainApp({ userId, email }: { userId: string; email: string }) {
 
   return (
     <div className="min-h-screen bg-[#0F172A] text-white pb-24">
-      {tab === "home" && <HomeScreen profile={profile} wallet={wallet} balanceCents={balanceCents} onTab={setTab} />}
-      {tab === "analytics" && <PlaceholderScreen title="Analytics" subtitle="Spending insights coming in Phase 2" />}
-      {tab === "wallet" && <PlaceholderScreen title="Wallet" subtitle="Cards & Assets — coming in Phase 2" />}
-      {tab === "chat" && <PlaceholderScreen title="Chat" subtitle="Find People & encrypted messages — Phase 3" />}
+      {tab === "home" && (
+        <HomeScreen profile={profile} wallet={wallet} balanceCents={balanceCents} onTab={setTab} />
+      )}
+      {tab === "analytics" && (
+        <PlaceholderScreen title="Analytics" subtitle="Spending insights coming in Phase 2" />
+      )}
+      {tab === "wallet" && (
+        <PlaceholderScreen title="Wallet" subtitle="Cards & Assets — coming in Phase 2" />
+      )}
+      {tab === "chat" && (
+        <PlaceholderScreen title="Chat" subtitle="Find People & encrypted messages — Phase 3" />
+      )}
       {tab === "calls" && <PlaceholderScreen title="Calls" subtitle="Voice & video — Phase 4" />}
       {tab === "profile" && <ProfileScreen profile={profile} email={email} onUpdate={refresh} />}
       <BottomNav tab={tab} setTab={setTab} />
@@ -382,8 +540,16 @@ function MainApp({ userId, email }: { userId: string; email: string }) {
    HOME
    ============================================================ */
 function HomeScreen({
-  profile, wallet, balanceCents, onTab,
-}: { profile: Profile; wallet: Wallet; balanceCents: number; onTab: (t: Tab) => void }) {
+  profile,
+  wallet,
+  balanceCents,
+  onTab,
+}: {
+  profile: Profile;
+  wallet: Wallet;
+  balanceCents: number;
+  onTab: (t: Tab) => void;
+}) {
   const [txs, setTxs] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -405,7 +571,9 @@ function HomeScreen({
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-baseline gap-1">
-          <span className="font-head text-3xl font-extrabold bg-gradient-to-r from-blue-500 to-indigo-500 bg-clip-text text-transparent">lumens</span>
+          <span className="font-head text-3xl font-extrabold bg-gradient-to-r from-blue-500 to-indigo-500 bg-clip-text text-transparent">
+            lumens
+          </span>
         </div>
         <div className="flex items-center gap-3">
           <button className="w-10 h-10 rounded-full glass flex items-center justify-center">
@@ -420,16 +588,28 @@ function HomeScreen({
       <h1 className="font-head text-2xl font-bold mb-5">{profile.display_name}</h1>
 
       {/* Balance hero */}
-      <div className="rounded-3xl p-6 mb-6 shadow-2xl shadow-blue-500/20"
-        style={{ background: "linear-gradient(135deg,#2563EB 0%,#1D4ED8 60%,#4F46E5 100%)" }}>
+      <div
+        className="rounded-3xl p-6 mb-6 shadow-2xl shadow-blue-500/20"
+        style={{ background: "linear-gradient(135deg,#2563EB 0%,#1D4ED8 60%,#4F46E5 100%)" }}
+      >
         <div className="flex items-center justify-between mb-1">
           <span className="text-white/80 text-xs uppercase tracking-wider">{wallet.name}</span>
           <span className="text-white/80 text-xs">{wallet.currency}</span>
         </div>
         <div className="font-head text-4xl font-extrabold mb-5">{formatZAR(balanceCents)}</div>
         <div className="flex gap-3">
-          <button onClick={() => onTab("wallet")} className="flex-1 py-2.5 rounded-xl glass-blue text-white text-sm font-semibold">Wallet</button>
-          <button onClick={() => onTab("analytics")} className="flex-1 py-2.5 rounded-xl glass-blue text-white text-sm font-semibold">Analytics</button>
+          <button
+            onClick={() => onTab("wallet")}
+            className="flex-1 py-2.5 rounded-xl glass-blue text-white text-sm font-semibold"
+          >
+            Wallet
+          </button>
+          <button
+            onClick={() => onTab("analytics")}
+            className="flex-1 py-2.5 rounded-xl glass-blue text-white text-sm font-semibold"
+          >
+            Analytics
+          </button>
         </div>
       </div>
 
@@ -438,7 +618,11 @@ function HomeScreen({
         <QuickAction icon={Send} label="Transfer" onClick={() => toast("Send Money — Phase 2")} />
         <QuickAction icon={QrCode} label="Pay QR" onClick={() => toast("QR Pay — Phase 2")} />
         <QuickAction icon={Download} label="Deposit" onClick={() => toast("Deposit — Phase 2")} />
-        <QuickAction icon={ArrowDownLeft} label="Withdraw" onClick={() => toast("Withdraw — Phase 2")} />
+        <QuickAction
+          icon={ArrowDownLeft}
+          label="Withdraw"
+          onClick={() => toast("Withdraw — Phase 2")}
+        />
       </div>
 
       {/* Recent transactions */}
@@ -448,7 +632,9 @@ function HomeScreen({
       </div>
 
       {loading ? (
-        <div className="py-8 flex justify-center"><Loader2 className="w-5 h-5 animate-spin text-white/40" /></div>
+        <div className="py-8 flex justify-center">
+          <Loader2 className="w-5 h-5 animate-spin text-white/40" />
+        </div>
       ) : txs.length === 0 ? (
         <div className="glass rounded-2xl p-8 text-center">
           <div className="w-14 h-14 rounded-full bg-blue-500/15 flex items-center justify-center mx-auto mb-3">
@@ -459,14 +645,24 @@ function HomeScreen({
         </div>
       ) : (
         <div className="space-y-2">
-          {txs.map((t) => <TxRow key={t.id} tx={t} myId={profile.id} />)}
+          {txs.map((t) => (
+            <TxRow key={t.id} tx={t} myId={profile.id} />
+          ))}
         </div>
       )}
     </div>
   );
 }
 
-function QuickAction({ icon: Icon, label, onClick }: { icon: typeof Send; label: string; onClick: () => void }) {
+function QuickAction({
+  icon: Icon,
+  label,
+  onClick,
+}: {
+  icon: typeof Send;
+  label: string;
+  onClick: () => void;
+}) {
   return (
     <button onClick={onClick} className="flex flex-col items-center gap-2 group">
       <div className="w-14 h-14 rounded-2xl glass flex items-center justify-center group-active:scale-95 transition-transform">
@@ -481,15 +677,22 @@ function TxRow({ tx, myId }: { tx: Transaction; myId: string }) {
   const isIncoming = tx.recipient_id === myId;
   return (
     <div className="glass rounded-2xl px-4 py-3 flex items-center gap-3">
-      <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${isIncoming ? "bg-emerald-500/15" : "bg-blue-500/15"}`}>
-        {isIncoming ? <ArrowDownLeft className="w-5 h-5 text-emerald-400" /> : <Send className="w-5 h-5 text-blue-400" />}
+      <div
+        className={`w-10 h-10 rounded-xl flex items-center justify-center ${isIncoming ? "bg-emerald-500/15" : "bg-blue-500/15"}`}
+      >
+        {isIncoming ? (
+          <ArrowDownLeft className="w-5 h-5 text-emerald-400" />
+        ) : (
+          <Send className="w-5 h-5 text-blue-400" />
+        )}
       </div>
       <div className="flex-1 min-w-0">
         <p className="font-semibold text-sm truncate">{tx.note || tx.method.toUpperCase()}</p>
         <p className="text-xs text-white/50">{relativeTime(tx.created_at)}</p>
       </div>
       <span className={`font-head font-bold ${isIncoming ? "text-emerald-400" : "text-white"}`}>
-        {isIncoming ? "+" : "−"}{formatZAR(tx.amount_cents)}
+        {isIncoming ? "+" : "−"}
+        {formatZAR(tx.amount_cents)}
       </span>
     </div>
   );
@@ -498,7 +701,15 @@ function TxRow({ tx, myId }: { tx: Transaction; myId: string }) {
 /* ============================================================
    PROFILE
    ============================================================ */
-function ProfileScreen({ profile, email, onUpdate }: { profile: Profile; email: string; onUpdate: () => void }) {
+function ProfileScreen({
+  profile,
+  email,
+  onUpdate,
+}: {
+  profile: Profile;
+  email: string;
+  onUpdate: () => void;
+}) {
   const [editing, setEditing] = useState(false);
   const [display_name, setDisplayName] = useState(profile.display_name);
   const [bio, setBio] = useState(profile.bio ?? "");
@@ -507,9 +718,15 @@ function ProfileScreen({ profile, email, onUpdate }: { profile: Profile; email: 
 
   const save = async () => {
     setSaving(true);
-    const { error } = await supabase.from("profiles").update({ display_name, bio, phone }).eq("id", profile.id);
+    const { error } = await supabase
+      .from("profiles")
+      .update({ display_name, bio, phone })
+      .eq("id", profile.id);
     setSaving(false);
-    if (error) { toast.error(error.message); return; }
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     toast.success("Profile updated");
     setEditing(false);
     onUpdate();
@@ -519,8 +736,10 @@ function ProfileScreen({ profile, email, onUpdate }: { profile: Profile; email: 
     <div className="px-5 pt-12 safe-top">
       <h1 className="font-head text-2xl font-bold mb-6">Profile</h1>
 
-      <div className="rounded-3xl p-6 mb-5"
-        style={{ background: "linear-gradient(135deg,#1E293B,#0F172A)" }}>
+      <div
+        className="rounded-3xl p-6 mb-5"
+        style={{ background: "linear-gradient(135deg,#1E293B,#0F172A)" }}
+      >
         <div className="flex items-center gap-4">
           <Avatar profile={profile} size={72} />
           <div className="flex-1 min-w-0">
@@ -530,21 +749,36 @@ function ProfileScreen({ profile, email, onUpdate }: { profile: Profile; email: 
           </div>
         </div>
         <div className="mt-4 flex gap-2">
-          <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-            profile.kyc_status === "full" ? "bg-emerald-500/20 text-emerald-300" :
-            profile.kyc_status === "basic" ? "bg-amber-500/20 text-amber-300" :
-            "bg-white/10 text-white/60"
-          }`}>
-            {profile.kyc_status === "full" ? "✓ Verified" : profile.kyc_status === "basic" ? "Basic KYC" : "Unverified"}
+          <span
+            className={`px-3 py-1 rounded-full text-xs font-medium ${
+              profile.kyc_status === "full"
+                ? "bg-emerald-500/20 text-emerald-300"
+                : profile.kyc_status === "basic"
+                  ? "bg-amber-500/20 text-amber-300"
+                  : "bg-white/10 text-white/60"
+            }`}
+          >
+            {profile.kyc_status === "full"
+              ? "✓ Verified"
+              : profile.kyc_status === "basic"
+                ? "Basic KYC"
+                : "Unverified"}
           </span>
           <span className="px-3 py-1 rounded-full text-xs font-medium bg-white/10 text-white/60">
-            Member since {new Date(profile.created_at ?? Date.now()).toLocaleDateString("en-ZA", { month: "short", year: "numeric" })}
+            Member since{" "}
+            {new Date(profile.created_at ?? Date.now()).toLocaleDateString("en-ZA", {
+              month: "short",
+              year: "numeric",
+            })}
           </span>
         </div>
       </div>
 
       {!editing ? (
-        <button onClick={() => setEditing(true)} className="w-full py-3 rounded-2xl glass text-white font-semibold mb-5">
+        <button
+          onClick={() => setEditing(true)}
+          className="w-full py-3 rounded-2xl glass text-white font-semibold mb-5"
+        >
           Edit Profile
         </button>
       ) : (
@@ -553,10 +787,22 @@ function ProfileScreen({ profile, email, onUpdate }: { profile: Profile; email: 
           <LumensInput label="Bio" value={bio} onChange={setBio} />
           <LumensInput label="Phone" value={phone} onChange={setPhone} />
           <div className="flex gap-2">
-            <button onClick={() => { setEditing(false); setDisplayName(profile.display_name); setBio(profile.bio ?? ""); setPhone(profile.phone ?? ""); }}
-              className="flex-1 py-3 rounded-xl glass text-white text-sm font-semibold">Cancel</button>
-            <button onClick={save} disabled={saving}
-              className="flex-1 py-3 rounded-xl bg-blue-600 text-white text-sm font-semibold disabled:opacity-50">
+            <button
+              onClick={() => {
+                setEditing(false);
+                setDisplayName(profile.display_name);
+                setBio(profile.bio ?? "");
+                setPhone(profile.phone ?? "");
+              }}
+              className="flex-1 py-3 rounded-xl glass text-white text-sm font-semibold"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={save}
+              disabled={saving}
+              className="flex-1 py-3 rounded-xl bg-blue-600 text-white text-sm font-semibold disabled:opacity-50"
+            >
               {saving ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : "Save"}
             </button>
           </div>
@@ -572,7 +818,9 @@ function ProfileScreen({ profile, email, onUpdate }: { profile: Profile; email: 
       </div>
 
       <button
-        onClick={async () => { await supabase.auth.signOut(); }}
+        onClick={async () => {
+          await supabase.auth.signOut();
+        }}
         className="mt-6 w-full py-3.5 rounded-2xl bg-red-500/15 text-red-400 font-semibold flex items-center justify-center gap-2"
       >
         <LogOut className="w-4 h-4" /> Log out
@@ -583,7 +831,10 @@ function ProfileScreen({ profile, email, onUpdate }: { profile: Profile; email: 
 
 function SettingsRow({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <button onClick={onClick} className="w-full flex items-center justify-between px-4 py-4 hover:bg-white/5">
+    <button
+      onClick={onClick}
+      className="w-full flex items-center justify-between px-4 py-4 hover:bg-white/5"
+    >
       <span className="text-white">{label}</span>
       <ChevronRight className="w-4 h-4 text-white/40" />
     </button>
@@ -592,7 +843,14 @@ function SettingsRow({ label, onClick }: { label: string; onClick: () => void })
 
 function Avatar({ profile, size = 40 }: { profile: Profile; size?: number }) {
   if (profile.avatar_url) {
-    return <img src={profile.avatar_url} alt="" style={{ width: size, height: size }} className="rounded-full object-cover" />;
+    return (
+      <img
+        src={profile.avatar_url}
+        alt=""
+        style={{ width: size, height: size }}
+        className="rounded-full object-cover"
+      />
+    );
   }
   return (
     <div
@@ -619,7 +877,8 @@ function PlaceholderScreen({ title, subtitle }: { title: string; subtitle: strin
           </div>
           <h2 className="font-head text-xl font-bold mb-2">In development</h2>
           <p className="text-white/60 text-sm">
-            This screen is part of the next phase. The foundation (database, auth, design system) is live and working.
+            This screen is part of the next phase. The foundation (database, auth, design system) is
+            live and working.
           </p>
         </div>
       </div>
@@ -652,7 +911,11 @@ function BottomNav({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
               className="flex flex-col items-center gap-0.5 px-2 py-1.5 min-w-11"
             >
               <Icon className={`w-5 h-5 ${active ? "text-blue-400" : "text-white/50"}`} />
-              <span className={`text-[10px] ${active ? "text-blue-400 font-semibold" : "text-white/50"}`}>{it.label}</span>
+              <span
+                className={`text-[10px] ${active ? "text-blue-400 font-semibold" : "text-white/50"}`}
+              >
+                {it.label}
+              </span>
             </button>
           );
         })}

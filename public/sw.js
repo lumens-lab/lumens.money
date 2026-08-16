@@ -12,7 +12,10 @@ self.addEventListener("notificationclick", (event) => {
       for (const client of all) {
         if ("focus" in client) {
           await client.focus();
-          client.postMessage({ type: "open-chat", conversationId: event.notification.data?.conversationId });
+          client.postMessage({
+            type: "open-chat",
+            conversationId: event.notification.data?.conversationId,
+          });
           return;
         }
       }
@@ -24,13 +27,17 @@ self.addEventListener("notificationclick", (event) => {
 // Push event handler (no-op for now; we use page-driven notifications).
 self.addEventListener("push", (event) => {
   let data = {};
-  try { data = event.data ? event.data.json() : {}; } catch (_) {}
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch (_) {}
   const title = data.title || "New message";
   const body = data.body || "";
-  event.waitUntil(self.registration.showNotification(title, {
-    body,
-    icon: "/favicon.ico",
-    badge: "/favicon.ico",
-    data,
-  }));
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      icon: "/favicon.ico",
+      badge: "/favicon.ico",
+      data,
+    }),
+  );
 });

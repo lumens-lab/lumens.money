@@ -8,6 +8,7 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { Toaster } from "@/components/ui/sonner";
+import { SpeedInsights } from "@vercel/speed-insights/react";
 
 import appCss from "../styles.css?url";
 
@@ -77,13 +78,22 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       { title: "Lumens — Pay. Chat. Belong." },
-      { name: "description", content: "Lumens: encrypted payments, chat, and a wallet built for South Africa." },
+      {
+        name: "description",
+        content: "Lumens: encrypted payments, chat, and a wallet built for South Africa.",
+      },
       { property: "og:title", content: "Lumens — Pay. Chat. Belong." },
-      { property: "og:description", content: "Encrypted P2P payments, chat, and wallet for South Africa." },
+      {
+        property: "og:description",
+        content: "Encrypted P2P payments, chat, and wallet for South Africa.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:title", content: "Lumens — Pay. Chat. Belong." },
-      { name: "twitter:description", content: "Encrypted P2P payments, chat, and wallet for South Africa." },
+      {
+        name: "twitter:description",
+        content: "Encrypted P2P payments, chat, and wallet for South Africa.",
+      },
     ],
     links: [
       {
@@ -107,6 +117,7 @@ function RootShell({ children }: { children: React.ReactNode }) {
       <body>
         {children}
         <Scripts />
+        <SpeedInsights />
       </body>
     </html>
   );
